@@ -241,9 +241,11 @@ const role = ({ when, org, title, link, items }) => (m) => {
   const W = m ? 420 : 846, x = m ? 26 : 34;
   let b = label(x, 40, when);
   if (!m) b += t(W - x, 40, `${link} ↗`, { size: 12, fill: C.acc, mono: true, anchor: 'end' });
-  b += t(x, 70, org, { size: m ? 20 : 24, w: 700, space: -0.4 }) + t(x, 93, title, { size: 14, fill: C.mute });
-  b += rule(x, W - x, 112, C.soft) + `<rect x="${x}" y="111.25" width="56" height="1.5" fill="${C.acc}"/>`;
-  let y = 140;
+  const head = para(x, 93, title, W - x * 2, { size: m ? 13 : 14, fill: C.mute }, 19);
+  const line = 93 + head.h;
+  b += t(x, 70, org, { size: m ? 20 : 24, w: 700, space: -0.4 }) + head.svg;
+  b += rule(x, W - x, line, C.soft) + `<rect x="${x}" y="${line - 0.75}" width="56" height="1.5" fill="${C.acc}"/>`;
+  let y = line + 28;
   for (const [name, text] of items) {
     b += sq(x + 1, y - 8);
     if (name) b += t(x + 15, y, name, { size: 14, w: 700 });
@@ -355,21 +357,17 @@ const iso = (m) => {
   const P = (w, d) => [ox + (w - d) * ux + 6 * ux, oy + (w + d) * uy];
   const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
   let b = t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
-  let cells = '';
-  const order = weeks.flatMap((wk, w) => wk.contributionDays.map((day) => ({ w, d: new Date(day.date + 'T00:00:00Z').getUTCDay(), c: day.contributionCount }))).sort((a, z) => a.w + a.d - (z.w + z.d));
+  const amp = m ? 11 : 20, period = 7;
+  const order = weeks.flatMap((wk, w) => wk.contributionDays.map((day) => ({ w, d: new Date(day.date + 'T00:00:00Z').getUTCDay(), c: day.contributionCount })));
+  const columns = weeks.map(() => '');
   for (const { w, d, c } of order) {
-    const l = level(c), h = c ? 5 + Math.sqrt(c / best.contributionCount) * (m ? 44 : 78) : 0;
+    const l = level(c), h = c ? 5 + Math.sqrt(c / best.contributionCount) * (m ? 34 : 60) : 0;
     const A = P(w, d), B = P(w + 0.9, d), D = P(w, d + 0.9), E = P(w + 0.9, d + 0.9);
-    const face = (shape, fill) => {
-      if (!h) return `<polygon points="${pts(shape(0))}" fill="${fill}"/>`;
-      const hi = pts(shape(h)), lo = pts(shape(h * 0.4));
-      return `<polygon points="${hi}" fill="${fill}"><animate attributeName="points" values="${hi};${lo};${hi}" dur="3.6s" begin="-${((60 - w) * 0.09).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></polygon>`;
-    };
-    const up = (v) => ([px, py]) => [px, py - v];
-    if (h) cells += face((v) => [up(v)(D), up(v)(E), E, D], shade(RAMP[l], 0.55)) + face((v) => [up(v)(B), up(v)(E), E, B], shade(RAMP[l], 0.75));
-    cells += face((v) => [up(v)(A), up(v)(B), up(v)(E), up(v)(D)], RAMP[l]);
+    const up = ([px, py]) => [px, py - h];
+    if (h) columns[w] += `<polygon points="${pts([up(D), up(E), E, D])}" fill="${shade(RAMP[l], 0.55)}"/><polygon points="${pts([up(B), up(E), E, B])}" fill="${shade(RAMP[l], 0.75)}"/>`;
+    columns[w] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${RAMP[l]}"/>`;
   }
-  b += cells;
+  b += columns.map((cells, w) => `<g>${cells}<animateTransform attributeName="transform" type="translate" values="0 0;0 -${amp};0 0;0 ${amp / 2};0 0" keyTimes="0;0.25;0.5;0.75;1" calcMode="spline" keySplines="0.35 0 0.65 1;0.35 0 0.65 1;0.35 0 0.65 1;0.35 0 0.65 1" dur="${period}s" begin="-${(((weeks.length - w) / 26) * period).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
   let last = '', lastW = -9;
   weeks.forEach((wk, w) => {
     const mo = mon(wk.contributionDays[0].date);
@@ -464,11 +462,11 @@ const footer = (m) => {
 
 /* ---------------------------------------------------------------- content */
 const roles = {
-  lumifi: role({ when: 'Nov 2026 – now', org: 'Lumifi Solutions', title: 'Full-Stack Developer · remote, Sydney', link: 'lumifisolutions.com', items: [
+  lumifi: role({ when: 'Nov 2026 – now', org: 'Lumifi Solutions', title: 'Full-Stack Developer · remote · Sydney, New South Wales, Australia', link: 'lumifisolutions.com', items: [
     ['Lumifi SMS', 'Multi-tenant student and learning platform for Australian training providers. I own Applications and Enrolments, from schema and migrations to server logic and UI.'],
     ['World Bridge', 'Staffing site with separate Australian-employer and Bangladeshi-candidate experiences on one domain.'],
   ] }),
-  remoteintegrity: role({ when: 'Oct 2026 – now', org: 'RemoteIntegrity', title: 'Full-Stack Developer · contract, remote', link: 'remoteintegrity.com', items: [
+  remoteintegrity: role({ when: 'Oct 2026 – now', org: 'RemoteIntegrity', title: 'Full-Stack Developer · contract, remote · Clearwater, Florida, USA', link: 'remoteintegrity.com', items: [
     ['Aria ERP', 'Building an external ERP for partner organisations, linking quotes to invoices and purchase orders to receipts.'],
     ['Core ERP', 'Maintaining and extending the company’s existing ERP system.'],
   ] }),
