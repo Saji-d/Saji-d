@@ -8,10 +8,10 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 <a href="https://www.sajidur.me"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
 <a href="https://www.sajidur.me/resume"><img src="assets/badge-resume.svg" alt="Résumé"></a>
 <a href="https://www.linkedin.com/in/sajidur-rahman-sajid/"><img src="assets/badge-linkedin.svg" alt="LinkedIn"></a>
-<a href="mailto:sajidsajidurrahman99@gmail.com"><img src="assets/badge-email.svg" alt="Email"></a>
+<a href="mailto:sajid.stem@gmail.com"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-<a href="mailto:sajidsajidurrahman99@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Open to better opportunities: full stack, AI/ML engineering, freelance"></picture></a>
+<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Open to better opportunities: full stack, AI/ML engineering, freelance"></picture></a>
 
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/stats-m.svg"><img src="assets/stats.svg" width="100%" alt="3.91 CGPA at AIUB, 5 Dean’s Awards, 30+ public repositories, 3+ years on GitHub"></picture></a>
 
