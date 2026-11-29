@@ -41,4 +41,4 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 
 <picture><source media="(max-width: 600px)" srcset="assets/grid-m.svg"><img src="assets/grid.svg" width="100%" alt="Contribution grid and activity mix"></picture>
 
-<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="Thanks for stopping by"></picture></a>
+<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="You scrolled this far? Hire me already."></picture></a>
