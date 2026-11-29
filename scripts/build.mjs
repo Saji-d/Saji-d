@@ -186,9 +186,9 @@ const header = (m) => {
   });
 };
 
-const badge = (text, solid) => {
+const badge = (text, color) => {
   const w = Math.round(text.length * 8.9 + 34);
-  return svg(w, 28, text, `<rect width="${w}" height="28" rx="2" fill="${solid ? C.acc : '#000'}"/>`
+  return svg(w, 28, text, `<rect width="${w}" height="28" rx="2" fill="${color}"/>`
     + t(w / 2 + 0.8, 18.5, text.toUpperCase(), { size: 11, w: 600, mono: true, space: 1.6, anchor: 'middle' }), { card: false });
 };
 
@@ -260,6 +260,9 @@ const GLYPH = {
   wave: () => [6, 14, 26, 40, 22, 34, 48, 30, 16, 36, 20, 10, 6].map((h, i) => `<rect class="bar" style="animation-delay:-${(i * 0.17).toFixed(2)}s" x="${i * 8}" y="${30 - h / 2}" width="3" height="${h}" rx="1.5" fill="${i > 5 ? C.acc : '#8d8a83'}"/>`).join(''),
   barcode: () => [3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 3, 1, 2].reduce((a, w) => ({ x: a.x + w * 2.6 + 3.4, s: `${a.s}<rect x="${a.x}" y="8" width="${w * 2.2}" height="44" fill="#d8d6d1"/>` }), { x: 0, s: '' }).s + `<rect class="scan" x="-4" y="12" width="106" height="2" fill="${C.acc}"/>`,
   search: () => `<rect x="10" y="2" width="54" height="62" rx="4" fill="#17171b" stroke="#3a3a42"/>${[14, 24, 34, 44].map((y, i) => `<rect x="18" y="${y}" width="${[38, 28, 36, 20][i]}" height="3" fill="${i === 1 ? C.acc : '#55535c'}"/>`).join('')}<circle cx="68" cy="42" r="15" fill="none" stroke="#d8d6d1" stroke-width="2.5"/><path d="M79 53l11 11" stroke="#d8d6d1" stroke-width="3" stroke-linecap="round"/>`,
+  learners: () => `<path d="M50 6L92 22 50 38 8 22Z" fill="#17171b" stroke="#d8d6d1" stroke-width="2"/><path d="M26 30v12c14 10 34 10 48 0V30" fill="none" stroke="#8d8a83" stroke-width="2"/><g class="tassel"><path d="M92 22v22" stroke="${C.acc}" stroke-width="2"/><circle cx="92" cy="47" r="4" fill="${C.acc}"/></g>${[0, 1, 2, 3].map((i) => `<circle class="step" style="animation-delay:-${(1.8 - i * 0.45).toFixed(2)}s" cx="${26 + i * 16}" cy="59" r="3.5" fill="${C.acc}"/>`).join('')}`,
+  invoice: () => `<path d="M24 2h40l12 12v50H24Z" fill="#17171b" stroke="#8d8a83" stroke-width="1.5"/>${[18, 27, 36, 45].map((y, i) => `<rect x="32" y="${y}" width="${[22, 36, 30, 18][i]}" height="3" fill="#55535c"/>`).join('')}<rect class="scan" x="18" y="12" width="64" height="2" fill="${C.acc}"/><circle cx="76" cy="52" r="12" fill="${C.bg}" stroke="${C.green}" stroke-width="2"/><path class="tick" d="M70 52l4 4 8-9" fill="none" stroke="${C.green}" stroke-width="2.5" stroke-linecap="round"/>`,
+  ledger: () => `${[18, 32, 24, 46, 38, 52].map((h, i) => `<rect class="grow" style="animation-delay:-${(i * 0.3).toFixed(2)}s" x="${6 + i * 16}" y="${62 - h}" width="9" height="${h}" rx="2" fill="${i % 2 ? C.acc : '#8d8a83'}"/>`).join('')}<path class="flow" d="M10 34L26 20 42 28 58 10 74 18 92 4" fill="none" stroke="#d8d6d1" stroke-width="2" stroke-dasharray="5 4"/>`,
   pitch: () => `<g fill="none" stroke="#8d8a83" stroke-width="1.5"><rect x="2" y="6" width="98" height="52" rx="2"/><path d="M51 6V58"/><circle cx="51" cy="32" r="11"/><path d="M2 20h15v24H2M100 20H85v24h15"/></g><circle class="blip" cx="72" cy="22" r="4" fill="${C.acc}"/>`,
 };
 
@@ -272,7 +275,12 @@ const project = ({ name, text, stack, tag, glyph }) => (m) => {
   return svg(W, H, `${name}: ${text}`, b, {
     css: `.bar{transform-box:fill-box;transform-origin:center;animation:eq 1.8s ease-in-out infinite}@keyframes eq{50%{transform:scaleY(.45)}}
 .scan{animation:sc 2.6s ease-in-out infinite}@keyframes sc{50%{transform:translateY(34px)}}
-.blip{animation:bl 2s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}`,
+.blip{animation:bl 2s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
+.tassel{transform-origin:92px 22px;animation:sw 1.8s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.step{animation:st 1.8s ease-in-out infinite}@keyframes st{0%,55%,100%{opacity:.2}25%{opacity:1}}
+.tick{stroke-dasharray:20;animation:tk 2.6s ease-in-out infinite}@keyframes tk{0%,20%{stroke-dashoffset:20}55%,100%{stroke-dashoffset:0}}
+.grow{transform-box:fill-box;transform-origin:bottom;animation:gr 2s ease-in-out infinite}@keyframes gr{50%{transform:scaleY(.55)}}
+.flow{animation:fw 1.2s linear infinite}@keyframes fw{to{stroke-dashoffset:-18}}`,
   });
 };
 
@@ -306,8 +314,13 @@ const research = (m) => {
 const overview = () => {
   const W = 412, H = 232, r = 52, circ = 2 * Math.PI * r;
   const share = total ? cc.restrictedContributionsCount / total : 0;
-  let b = t(22, 36, 'GitHub, last 12 months', { size: 15, w: 700 });
-  b += `<circle cx="90" cy="115" r="${r}" fill="none" stroke="${C.line}" stroke-width="6"/><circle class="ring" cx="90" cy="115" r="${r}" fill="none" stroke="${C.acc}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(circ * share).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 90 115)"/>`;
+  let b = `<defs><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  b += t(22, 36, 'GitHub, last 12 months', { size: 15, w: 700 });
+  const o = r + 10;
+  b += `<circle cx="90" cy="115" r="${o}" fill="none" stroke="#36343f" stroke-dasharray="2 6"/><g transform="translate(90 115)">`
+    + [['#8b7cf6', 5], ['#3fd6b0', 7], ['#f2b84b', 9]].map(([c, d], i) => `<circle class="gif" r="3" fill="${c}" filter="url(#glow)"><animateMotion dur="${d}s" begin="-${i * 2}s" repeatCount="indefinite" path="M${o},0 a${o},${o} 0 1,1 -${o * 2},0 a${o},${o} 0 1,1 ${o * 2},0"/></circle>`).join('')
+    + '</g>';
+  b += `<circle cx="90" cy="115" r="${r}" fill="none" stroke="${C.line}" stroke-width="6"/><circle class="ring" cx="90" cy="115" r="${r}" fill="none" stroke="${C.acc}" stroke-width="6" stroke-linecap="round" filter="url(#glow)" stroke-dasharray="${(circ * share).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 90 115)"/>`;
   b += t(90, 115, num(total), { size: 22, w: 700, anchor: 'middle' }) + t(90, 133, 'contributions', { size: 10.5, fill: C.mute, anchor: 'middle' });
   [[num(cc.totalCommitContributions), 'Public commits'], [num(cc.restrictedContributionsCount), 'Private'], [num(days.filter((d) => d.contributionCount).length), 'Active days'], [num(user.repositories.totalCount), 'Public repos']]
     .forEach(([v, l], i) => { const x = 180 + (i % 2) * 116, y = 94 + Math.floor(i / 2) * 58; b += t(x, y, v, { size: 22, w: 700 }) + label(x, y + 18, l, { size: 9.5, space: 0.8 }); });
@@ -377,9 +390,27 @@ const grid = (m) => {
   const shown = m ? weeks.slice(-30) : weeks;
   const pitch = m ? 12.6 : 9.8, top = 100;
   let b = t(x, 40, m ? 'Every day, last 30 weeks' : 'Every day of the year', { size: 15, w: 700 });
+  // the snake goes down one week and up the next, emptying every day it passes
+  const cell = pitch - 2, n = shown.length * 7, step = 0.07, dur = (n + 40) * step;
+  const at = (i, d) => [+(x + i * pitch).toFixed(1), +(top + d * pitch).toFixed(1)];
+  let plain = '', eaten = '';
   shown.forEach((wk, i) => wk.contributionDays.forEach((day) => {
-    b += `<rect x="${(x + i * pitch).toFixed(1)}" y="${top + new Date(day.date + 'T00:00:00Z').getUTCDay() * pitch}" width="${pitch - 2}" height="${pitch - 2}" rx="1.5" fill="${RAMP[level(day.contributionCount)]}"/>`;
+    const d = new Date(day.date + 'T00:00:00Z').getUTCDay(), [px, py] = at(i, d), lv = level(day.contributionCount);
+    const rect = `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[lv]}"`;
+    plain += `${rect}/>`;
+    const when = (((i * 7 + (i % 2 ? 6 - d : d)) * step) / dur).toFixed(4);
+    eaten += lv && +when > 0 ? `${rect}><animate attributeName="fill" values="${RAMP[lv]};${RAMP[0]}" keyTimes="0;${when}" calcMode="discrete" dur="${dur.toFixed(2)}s" repeatCount="indefinite"/></rect>` : `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[0]}"/>`;
   }));
+  const half = cell / 2;
+  const path = shown.map((_, i) => {
+    const [ax, ay] = at(i, i % 2 ? 6 : 0), [, by] = at(i, i % 2 ? 0 : 6);
+    return `${i ? 'L' : 'M'}${(ax + half).toFixed(1)} ${(ay + half).toFixed(1)} L${(ax + half).toFixed(1)} ${(by + half).toFixed(1)}`;
+  }).join(' ');
+  const snake = Array.from({ length: 6 }, (_, k) => {
+    const size = +(cell + 2.4 - k * 0.7).toFixed(1);
+    return `<rect x="-${size / 2}" y="-${size / 2}" width="${size}" height="${size}" rx="2.5" fill="${k ? '#3fd6b0' : '#d9fff4'}" opacity="0"><set attributeName="opacity" to="1" begin="${(k * step).toFixed(2)}s"/><animateMotion dur="${dur.toFixed(2)}s" begin="${(k * step).toFixed(2)}s" repeatCount="indefinite" calcMode="paced" keyPoints="0;1;1" keyTimes="0;${((n * step) / dur).toFixed(4)};1" path="${path}"/></rect>`;
+  }).reverse().join('');
+  b += `<g class="still">${plain}</g><g class="gif">${eaten}${snake}</g>`;
   const gridW = shown.length * pitch, gridB = top + 7 * pitch;
   b += `<g class="walk">${cat(x - 6, top - 42, 40)}</g>`;
   const mix = [['Private work', cc.restrictedContributionsCount], ['Public commits', cc.totalCommitContributions], ['Pull requests', cc.totalPullRequestContributions], ['Issues', cc.totalIssueContributions]];
@@ -410,28 +441,28 @@ const footer = (m) => {
 
 /* ---------------------------------------------------------------- content */
 const roles = {
-  lumifi: role({ when: 'Nov 2026 – now', org: 'Lumifi Solutions', title: 'Full-Stack Developer · remote, Sydney', link: 'case study', items: [
+  lumifi: role({ when: 'Nov 2026 – now', org: 'Lumifi Solutions', title: 'Full-Stack Developer · remote, Sydney', link: 'lumifisolutions.com', items: [
     ['Lumifi SMS', 'Multi-tenant student and learning platform for Australian training providers. I own Applications and Enrolments, from schema and migrations to server logic and UI.'],
     ['World Bridge', 'Staffing site with separate Australian-employer and Bangladeshi-candidate experiences on one domain.'],
   ] }),
-  remoteintegrity: role({ when: 'Oct 2026 – now', org: 'RemoteIntegrity', title: 'Full-Stack Developer · contract, remote', link: 'case study', items: [
+  remoteintegrity: role({ when: 'Oct 2026 – now', org: 'RemoteIntegrity', title: 'Full-Stack Developer · contract, remote', link: 'remoteintegrity.com', items: [
     ['Aria ERP', 'Building an external ERP for partner organisations, linking quotes to invoices and purchase orders to receipts.'],
     ['Core ERP', 'Maintaining and extending the company’s existing ERP system.'],
   ] }),
-  ledgercross: role({ when: 'May – Sep 2026', org: 'Ledgercross', title: 'Software Developer · Dhaka', link: 'case studies', items: [
+  ledgercross: role({ when: 'May – Sep 2026', org: 'Ledgercross', title: 'Software Developer · Dhaka', link: 'ledgercross.com', items: [
     ['InvoicePilot', 'Built the team’s FastAPI OCR, validation and fraud-detection service.'],
     ['FUMAK', 'Sole developer of an Android and Next.js inventory and point-of-sale system.'],
     ['NITOR', 'Built the frontend and contributed Convex backend logic for a trauma unit’s patient system.'],
   ] }),
-  bss: role({ when: 'Feb – Apr 2026', org: 'Bangladesh Software Solution', title: 'Software Engineer Intern · Dhaka', link: 'experience', items: [
+  bss: role({ when: 'Feb – Apr 2026', org: 'Bangladesh Software Solution', title: 'Software Engineer Intern · Dhaka', link: 'bssoln.com', items: [
     ['', 'Built responsive interfaces with HTML, CSS and JavaScript and wired them to REST APIs.'],
   ] }),
 };
 const projects = {
   voicecon: project({ name: 'VoiceCon', glyph: 'wave', tag: 'voicecon.app', stack: 'Kotlin · Fastify · Twilio · PyTorch', text: 'Live AI voice conversion over normal phone calls: Android app, backend, media gateway and GPU worker.' }),
-  fumak: project({ name: 'FUMAK', glyph: 'barcode', tag: 'live', stack: 'Kotlin · Next.js · Prisma · Neon', text: 'Barcode scanning on Android, with checkout, stock and sales reporting for a retail store.' }),
-  casevault: project({ name: 'CaseVault', glyph: 'search', tag: 'open source', stack: 'FastAPI · Next.js · SQLAlchemy', text: 'Legal research for Bangladeshi law: ranked search over statutes and judgements, with a document reader.' }),
-  ledgerturf: project({ name: 'LedgerTurf', glyph: 'pitch', tag: 'open source', stack: 'React · Express · MongoDB · Maps', text: 'Turf booking for Dhaka: find grounds on a map, publish slots, and block overlapping reservations.' }),
+  'lumifi-sms': project({ name: 'Lumifi SMS', glyph: 'learners', tag: 'case study', stack: 'Next.js · TypeScript · PostgreSQL', text: 'Student and learning platform for Australian training providers, from application to certificate. In development.' }),
+  invoicepilot: project({ name: 'InvoicePilot', glyph: 'invoice', tag: 'case study', stack: 'FastAPI · OCR · Redis · PostgreSQL', text: 'AI invoice extraction, validation, duplicate and fraud checks before invoices reach finance teams.' }),
+  'aria-erp': project({ name: 'Aria ERP', glyph: 'ledger', tag: 'case study', stack: 'Next.js · Prisma · PostgreSQL', text: 'Cloud ERP for service businesses: sales, purchasing, stock and finance in one place. In development.' }),
 };
 
 const wide = { header, available, stats, now, research, iso, grid, footer, ...Object.fromEntries(Object.entries(roles).map(([k, v]) => [`role-${k}`, v])) };
@@ -447,11 +478,13 @@ for (const [k, f] of Object.entries(wide)) { write(k, f(false)); write(`${k}-m`,
 for (const [k, f] of Object.entries(cards)) write(k, f(false));
 write('overview', overview());
 write('languages', languages());
-const badges = { site: ['sajidur.me'], resume: ['Résumé'], linkedin: ['LinkedIn'], email: ['Email', true] };
-for (const [k, [s, solid]] of Object.entries(badges)) write(`badge-${k}`, badge(s, solid));
+const badges = { site: ['sajidur.me', '#7c5cf0'], resume: ['Résumé', '#1f8a5b'], linkedin: ['LinkedIn', '#0a66c2'], email: ['Email', '#c2413a'] };
+for (const [k, [s, color]] of Object.entries(badges)) write(`badge-${k}`, badge(s, color));
 
 /* ---------------------------------------------------------------- README */
 const S = 'https://www.sajidur.me';
+const LUMIFI = 'https://www.lumifisolutions.com/';
+const RI = 'https://remoteintegrity.com/';
 const MAIL = 'mailto:sajid.stem@gmail.com';
 const IN = 'https://www.linkedin.com/in/sajidur-rahman-sajid/';
 const full = (name, href, alt) => {
@@ -463,9 +496,7 @@ const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.sv
 
 const readme = `${full('header', S, 'Sajidur Rahman Sajid, full-stack software engineer, AI/ML, Dhaka')}
 
-I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a developer at [Lumifi Solutions](${S}/projects/lumifi-sms) and a contract developer at [RemoteIntegrity](${S}/projects/aria-erp), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
-
-**Website: [sajidur.me](${S})** · [About me](${S}/about) · [Case studies](${S}/projects) · [Résumé](${S}/resume) · [Research](${S}/research/neuronscreen)
+I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a developer at [Lumifi Solutions](${LUMIFI}) and a contract developer at [RemoteIntegrity](${RI}), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
 
 <p align="center">
 <a href="${S}"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
@@ -480,26 +511,22 @@ ${full('stats', S, statsAlt)}
 
 ${full('now', `https://github.com/${LOGIN}?tab=repositories&sort=pushed`, 'Recently pushed repositories')}
 
-${full('role-lumifi', `${S}/projects/lumifi-sms`, 'Full-Stack Developer at Lumifi Solutions')}
+${full('role-lumifi', LUMIFI, 'Full-Stack Developer at Lumifi Solutions')}
 
-${full('role-remoteintegrity', `${S}/projects/aria-erp`, 'Full-Stack Developer, contract, at RemoteIntegrity')}
+${full('role-remoteintegrity', RI, 'Full-Stack Developer, contract, at RemoteIntegrity')}
 
-${full('role-ledgercross', `${S}/projects`, 'Software Developer at Ledgercross')}
+${full('role-ledgercross', 'https://www.ledgercross.com/', 'Software Developer at Ledgercross')}
 
-${full('role-bss', `${S}/#experience`, 'Software Engineer Intern at Bangladesh Software Solution')}
+${full('role-bss', 'https://bssoln.com/', 'Software Engineer Intern at Bangladesh Software Solution')}
 
 <p align="center">
 ${half('project-voicecon', 'https://voicecon.app/', 'VoiceCon')}
-${half('project-fumak', 'https://fumak-inventory.vercel.app/', 'FUMAK Inventory')}
-${half('project-casevault', 'https://github.com/Saji-d/casevault', 'CaseVault')}
-${half('project-ledgerturf', 'https://github.com/Saji-d/ledgerturf', 'LedgerTurf')}
+${half('project-lumifi-sms', `${S}/projects/lumifi-sms`, 'Lumifi SMS')}
+${half('project-invoicepilot', `${S}/projects/invoicepilot`, 'InvoicePilot')}
+${half('project-aria-erp', `${S}/projects/aria-erp`, 'Aria ERP')}
 </p>
 
-Case studies: [VoiceCon](${S}/projects/voicecon) · [InvoicePilot](${S}/projects/invoicepilot) · [Lumifi SMS](${S}/projects/lumifi-sms) · [World Bridge](${S}/projects/world-bridge) · [Aria ERP](${S}/projects/aria-erp). Live: [CaseVault](https://casevault-bd.vercel.app/) · [LedgerTurf](https://ledgerturf.vercel.app/) · [NITOR](https://dr-stone.vercel.app/)
-
 ${full('research', `${S}/research/neuronscreen`, 'Research and machine learning studies')}
-
-Neuro-Screen: [study](${S}/research/neuronscreen) · [code](https://github.com/Saji-d/neuro-screen) · [app](https://neuro-screen.streamlit.app/). I built the Streamlit app and ran the re-analysis for our AIUB group.
 
 <p align="center">
 ${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, last 12 months')}
