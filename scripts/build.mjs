@@ -200,8 +200,8 @@ const available = (m) => {
     b += `<rect x="${px}" y="50" width="${w}" height="26" rx="13" fill="none" stroke="#5a4fa8"/>` + t(px + w / 2, 67.5, s, { size: 12, anchor: 'middle' });
     px += w + (m ? 11 : 9);
   }
-  if (m) b += rule(x, W - 26, 94) + t(x, 116, 'sajidsajidurrahman99@gmail.com', { size: 12, fill: C.acc, mono: true });
-  else b += t(W - 44, 35, 'sajidsajidurrahman99@gmail.com', { size: 12.5, fill: C.acc, mono: true, anchor: 'end' }) + label(W - 44, 68, 'Email me', { anchor: 'end' });
+  if (m) b += rule(x, W - 26, 94) + t(x, 116, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true });
+  else b += t(W - 44, 35, 'sajid.stem@gmail.com', { size: 12.5, fill: C.acc, mono: true, anchor: 'end' }) + label(W - 44, 68, 'Email me', { anchor: 'end' });
   return svg(W, H, 'Open to better opportunities: full stack, AI/ML engineering, freelance.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
 };
 
@@ -404,7 +404,7 @@ const footer = (m) => {
   let b = cat(W / 2 - 30, 14, 60);
   b += rule(m ? 22 : 44, W - (m ? 22 : 44), m ? 108 : 90);
   if (m) b += label(W / 2, 94, 'Thanks for stopping by', { anchor: 'middle' }) + t(W / 2, 132, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
-  else b += label(44, 76, 'Thanks for stopping by') + t(W - 44, 76, 'sajidsajidurrahman99@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
+  else b += label(44, 76, 'Thanks for stopping by') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
   return svg(W, H, 'Thanks for stopping by. sajidur.me', b);
 };
 
@@ -452,7 +452,7 @@ for (const [k, [s, solid]] of Object.entries(badges)) write(`badge-${k}`, badge(
 
 /* ---------------------------------------------------------------- README */
 const S = 'https://www.sajidur.me';
-const MAIL = 'mailto:sajidsajidurrahman99@gmail.com';
+const MAIL = 'mailto:sajid.stem@gmail.com';
 const IN = 'https://www.linkedin.com/in/sajidur-rahman-sajid/';
 const full = (name, href, alt) => {
   const img = `<picture><source media="(max-width: 600px)" srcset="assets/${name}-m.svg"><img src="assets/${name}.svg" width="100%" alt="${esc(alt)}"></picture>`;
