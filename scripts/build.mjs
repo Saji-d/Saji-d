@@ -457,9 +457,9 @@ const footer = (m) => {
   const W = m ? 420 : 846, H = m ? 150 : 124;
   let b = cat(W / 2 - 30, 14, 60);
   b += rule(m ? 22 : 44, W - (m ? 22 : 44), m ? 108 : 90);
-  if (m) b += label(W / 2, 94, 'Thanks for stopping by', { anchor: 'middle' }) + t(W / 2, 132, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
-  else b += label(44, 76, 'Thanks for stopping by') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
-  return svg(W, H, 'Thanks for stopping by. sajidur.me', b);
+  if (m) b += label(W / 2, 94, 'You scrolled this far? Hire me already.', { anchor: 'middle' }) + t(W / 2, 132, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
+  else b += label(44, 76, 'You scrolled this far? Hire me already.') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
+  return svg(W, H, 'You scrolled this far? Hire me already. sajidur.me', b);
 };
 
 /* ---------------------------------------------------------------- content */
@@ -560,7 +560,7 @@ ${full('iso', '', 'Isometric contribution chart, last 12 months')}
 
 ${full('grid', '', 'Contribution grid and activity mix')}
 
-${full('footer', S, 'Thanks for stopping by')}
+${full('footer', S, 'You scrolled this far? Hire me already.')}
 `;
 writeFileSync(new URL('README.md', root), readme);
 console.log(`built ${Object.keys(wide).length * 2 + Object.keys(cards).length + 6} cards: ${total} contributions`);
