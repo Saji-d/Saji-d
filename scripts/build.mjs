@@ -360,9 +360,14 @@ const iso = (m) => {
   for (const { w, d, c } of order) {
     const l = level(c), h = c ? 5 + Math.sqrt(c / best.contributionCount) * (m ? 44 : 78) : 0;
     const A = P(w, d), B = P(w + 0.9, d), D = P(w, d + 0.9), E = P(w + 0.9, d + 0.9);
-    const up = ([px, py]) => [px, py - h];
-    if (h) cells += `<polygon points="${pts([up(D), up(E), E, D])}" fill="${shade(RAMP[l], 0.55)}"/><polygon points="${pts([up(B), up(E), E, B])}" fill="${shade(RAMP[l], 0.75)}"/>`;
-    cells += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${RAMP[l]}"/>`;
+    const face = (shape, fill) => {
+      if (!h) return `<polygon points="${pts(shape(0))}" fill="${fill}"/>`;
+      const hi = pts(shape(h)), lo = pts(shape(h * 0.4));
+      return `<polygon points="${hi}" fill="${fill}"><animate attributeName="points" values="${hi};${lo};${hi}" dur="3.6s" begin="-${((60 - w) * 0.09).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/></polygon>`;
+    };
+    const up = (v) => ([px, py]) => [px, py - v];
+    if (h) cells += face((v) => [up(v)(D), up(v)(E), E, D], shade(RAMP[l], 0.55)) + face((v) => [up(v)(B), up(v)(E), E, B], shade(RAMP[l], 0.75));
+    cells += face((v) => [up(v)(A), up(v)(B), up(v)(E), up(v)(D)], RAMP[l]);
   }
   b += cells;
   let last = '', lastW = -9;
@@ -390,25 +395,43 @@ const grid = (m) => {
   const shown = m ? weeks.slice(-30) : weeks;
   const pitch = m ? 12.6 : 9.8, top = 100;
   let b = t(x, 40, m ? 'Every day, last 30 weeks' : 'Every day of the year', { size: 15, w: 700 });
-  // the snake goes down one week and up the next, emptying every day it passes
-  const cell = pitch - 2, n = shown.length * 7, step = 0.07, dur = (n + 40) * step;
+  // the snake hunts the nearest filled day, moving one square at a time in any direction
+  const cell = pitch - 2, half = cell / 2, step = 0.13;
   const at = (i, d) => [+(x + i * pitch).toFixed(1), +(top + d * pitch).toFixed(1)];
+  const all = shown.flatMap((wk, i) => wk.contributionDays.map((day) => ({ i, d: new Date(day.date + 'T00:00:00Z').getUTCDay(), lv: level(day.contributionCount) })));
+  const food = new Map(all.filter((c) => c.lv).map((c) => [`${c.i},${c.d}`, c]));
+  const eatenAt = new Map(), route = [[0, 3]];
+  let [ci, cd] = route[0], across = true;
+  const bite = () => { const k = `${ci},${cd}`; if (food.delete(k)) eatenAt.set(k, route.length - 1); };
+  bite();
+  while (food.size) {
+    let target, bestD = Infinity;
+    for (const c of food.values()) {
+      const dist = Math.abs(c.i - ci) + Math.abs(c.d - cd) + c.i * 0.15; // lean left so no day is left far behind
+      if (dist < bestD) { bestD = dist; target = c; }
+    }
+    while (ci !== target.i || cd !== target.d) {
+      // alternate between sideways and up or down, so it weaves
+      if ((across && ci !== target.i) || cd === target.d) ci += Math.sign(target.i - ci); else cd += Math.sign(target.d - cd);
+      across = !across;
+      route.push([ci, cd]);
+      bite();
+    }
+  }
+  const steps = route.length - 1, dur = steps * step + 3;
   let plain = '', eaten = '';
-  shown.forEach((wk, i) => wk.contributionDays.forEach((day) => {
-    const d = new Date(day.date + 'T00:00:00Z').getUTCDay(), [px, py] = at(i, d), lv = level(day.contributionCount);
-    const rect = `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[lv]}"`;
+  for (const c of all) {
+    const [px, py] = at(c.i, c.d);
+    const rect = `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[c.lv]}"`;
     plain += `${rect}/>`;
-    const when = (((i * 7 + (i % 2 ? 6 - d : d)) * step) / dur).toFixed(4);
-    eaten += lv && +when > 0 ? `${rect}><animate attributeName="fill" values="${RAMP[lv]};${RAMP[0]}" keyTimes="0;${when}" calcMode="discrete" dur="${dur.toFixed(2)}s" repeatCount="indefinite"/></rect>` : `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[0]}"/>`;
-  }));
-  const half = cell / 2;
-  const path = shown.map((_, i) => {
-    const [ax, ay] = at(i, i % 2 ? 6 : 0), [, by] = at(i, i % 2 ? 0 : 6);
-    return `${i ? 'L' : 'M'}${(ax + half).toFixed(1)} ${(ay + half).toFixed(1)} L${(ax + half).toFixed(1)} ${(by + half).toFixed(1)}`;
-  }).join(' ');
+    const when = c.lv ? (eatenAt.get(`${c.i},${c.d}`) * step) / dur : 0;
+    if (c.lv && when > 0) eaten += `${rect}><animate attributeName="fill" values="${RAMP[c.lv]};${RAMP[0]}" keyTimes="0;${when.toFixed(4)}" calcMode="discrete" dur="${dur.toFixed(2)}s" repeatCount="indefinite"/></rect>`;
+    else eaten += `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[0]}"/>`;
+  }
+  const path = route.map(([i, d], k) => { const [px, py] = at(i, d); return `${k ? 'L' : 'M'}${(px + half).toFixed(1)} ${(py + half).toFixed(1)}`; }).join('');
   const snake = Array.from({ length: 6 }, (_, k) => {
     const size = +(cell + 2.4 - k * 0.7).toFixed(1);
-    return `<rect x="-${size / 2}" y="-${size / 2}" width="${size}" height="${size}" rx="2.5" fill="${k ? '#3fd6b0' : '#d9fff4'}" opacity="0"><set attributeName="opacity" to="1" begin="${(k * step).toFixed(2)}s"/><animateMotion dur="${dur.toFixed(2)}s" begin="${(k * step).toFixed(2)}s" repeatCount="indefinite" calcMode="paced" keyPoints="0;1;1" keyTimes="0;${((n * step) / dur).toFixed(4)};1" path="${path}"/></rect>`;
+    return `<rect x="-${size / 2}" y="-${size / 2}" width="${size}" height="${size}" rx="2.5" fill="${k ? '#3fd6b0' : '#d9fff4'}" opacity="0"><set attributeName="opacity" to="1" begin="${(k * step).toFixed(2)}s"/><animateMotion dur="${dur.toFixed(2)}s" begin="${(k * step).toFixed(2)}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;${((steps * step) / dur).toFixed(4)};1" path="${path}"/></rect>`;
   }).reverse().join('');
   b += `<g class="still">${plain}</g><g class="gif">${eaten}${snake}</g>`;
   const gridW = shown.length * pitch, gridB = top + 7 * pitch;
