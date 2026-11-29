@@ -319,7 +319,7 @@ const overview = () => {
   let b = `<defs><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   b += t(22, 36, 'GitHub, last 12 months', { size: 15, w: 700 });
   const o = r + 10;
-  b += `<circle cx="90" cy="115" r="${o}" fill="none" stroke="#36343f" stroke-dasharray="2 6"/><g transform="translate(90 115)">`
+  b += `<g transform="translate(90 115)">`
     + [['#8b7cf6', 5], ['#3fd6b0', 7], ['#f2b84b', 9]].map(([c, d], i) => `<circle class="gif" r="3" fill="${c}" filter="url(#glow)"><animateMotion dur="${d}s" begin="-${i * 2}s" repeatCount="indefinite" path="M${o},0 a${o},${o} 0 1,1 -${o * 2},0 a${o},${o} 0 1,1 ${o * 2},0"/></circle>`).join('')
     + '</g>';
   b += `<circle cx="90" cy="115" r="${r}" fill="none" stroke="${C.line}" stroke-width="6"/><circle class="ring" cx="90" cy="115" r="${r}" fill="none" stroke="${C.acc}" stroke-width="6" stroke-linecap="round" filter="url(#glow)" stroke-dasharray="${(circ * share).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 90 115)"/>`;
