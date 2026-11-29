@@ -47,8 +47,6 @@ async function privateLanguages() {
 // ACTIVITY_TOKEN (classic, `repo` scope) can see every repository the account can. The card shows
 // only repositories with a commit by the account owner, and only that commit's first words.
 // Workflow logs are public: never log names, messages or API error text from here.
-// payment notes are between me and that team: the public card shows only their first word
-const shown = (m) => (/payment/i.test(m) ? m.split(' ')[0] : m);
 async function recentWork() {
   const token = process.env.ACTIVITY_TOKEN;
   if (!token) return null;
@@ -68,7 +66,7 @@ async function recentWork() {
       nodes{name owner{login} isPrivate primaryLanguage{name} defaultBranchRef{target{... on Commit{history(first:1,author:{id:$id}){nodes{messageHeadline committedDate}}}}}}}}}`, { id: viewer.id });
     const rows = data.viewer.repositories.nodes.flatMap((r) => {
       const c = r?.defaultBranchRef?.target?.history?.nodes[0];
-      return c ? [{ owner: r.owner.login, name: r.name, isPrivate: r.isPrivate, language: r.primaryLanguage?.name, date: c.committedDate, message: shown(c.messageHeadline) }] : [];
+      return c ? [{ owner: r.owner.login, name: r.name, isPrivate: r.isPrivate, language: r.primaryLanguage?.name, date: c.committedDate, message: c.messageHeadline }] : [];
     });
     if (!rows.some((r) => r.isPrivate)) throw new Error('no private rows');
     return rows.sort((a, z) => Date.parse(z.date) - Date.parse(a.date));
@@ -221,7 +219,7 @@ const stats = (m) => {
 
 const now = (m) => {
   const W = m ? 420 : 846, x = m ? 26 : 44;
-  const all = work ?? repos.map((r) => ({ owner: LOGIN, name: r.name, isPrivate: false, language: r.primaryLanguage?.name, date: r.pushedAt, message: r.defaultBranchRef?.target?.messageHeadline ?? '' })).map((r) => ({ ...r, message: shown(r.message) }));
+  const all = work ?? repos.map((r) => ({ owner: LOGIN, name: r.name, isPrivate: false, language: r.primaryLanguage?.name, date: r.pushedAt, message: r.defaultBranchRef?.target?.messageHeadline ?? '' }));
   const list = all.filter((r) => !(r.owner === LOGIN && r.name === LOGIN) && !/wedding|reception/i.test(r.name)).slice(0, 6);
   const rowH = m ? 62 : 45, H = 66 + list.length * rowH + 8;
   const updated = new Date(days.at(-1).date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
