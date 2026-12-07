@@ -550,7 +550,7 @@ const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.sv
 
 const readme = `${full('header', S, 'Sajidur Rahman Sajid, full-stack software engineer, AI/ML, Dhaka')}
 
-I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a developer at [Lumifi Solutions](${LUMIFI}) and a contract developer at [RemoteIntegrity](${RI}), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
+I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a Full-Stack Developer at [Lumifi Solutions](${LUMIFI}) and a contract Full-Stack Developer at [RemoteIntegrity](${RI}), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
 
 <p align="center">
 <a href="${S}"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
