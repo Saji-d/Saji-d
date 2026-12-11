@@ -76,6 +76,38 @@ async function recentWork() {
   }
 }
 
+// Languages of organisation and collaborator repos the owner has committed to, read with ACTIVITY_TOKEN.
+// Same rule as recentWork: nothing but languages leaves here, and nothing about them is logged.
+async function sharedLanguages() {
+  const token = process.env.ACTIVITY_TOKEN;
+  if (!token) return [];
+  const ask = async (query, variables) => {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    return (await res.json()).data; // an organisation that blocks the token nulls only its own rows
+  };
+  try {
+    const { viewer } = await ask('{viewer{id login}}');
+    if (viewer.login !== LOGIN) throw new Error('wrong account');
+    const nodes = [];
+    let after = null;
+    do {
+      const { viewer: v } = await ask(`query($id:ID!,$after:String){viewer{repositories(first:50,after:$after,isFork:false,affiliations:[COLLABORATOR,ORGANIZATION_MEMBER],ownerAffiliations:[COLLABORATOR,ORGANIZATION_MEMBER]){
+        pageInfo{hasNextPage endCursor} nodes{${LANGS} defaultBranchRef{target{... on Commit{history(first:1,author:{id:$id}){totalCount}}}}}}}}`, { id: viewer.id, after });
+      nodes.push(...v.repositories.nodes.filter((r) => r?.defaultBranchRef?.target?.history?.totalCount));
+      after = v.repositories.pageInfo.hasNextPage ? v.repositories.pageInfo.endCursor : null;
+    } while (after);
+    return nodes;
+  } catch {
+    console.log('::warning::Languages card is missing organisation repositories: ACTIVITY_TOKEN could not read them');
+    return [];
+  }
+}
+
 async function load() {
   if (process.argv[2]) return JSON.parse(readFileSync(process.argv[2], 'utf8')).data.user;
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is required');
@@ -85,6 +117,7 @@ async function load() {
 const user = await load();
 const withPrivate = await privateLanguages();
 const work = await recentWork();
+const shared = await sharedLanguages();
 const cc = user.contributionsCollection;
 const weeks = cc.contributionCalendar.weeks;
 if (!weeks?.length) throw new Error('Empty contribution calendar');
@@ -332,7 +365,7 @@ const overview = () => {
 
 const languages = () => {
   const W = 412, H = 232, count = new Map();
-  for (const r of withPrivate ?? repos) for (const { size, node } of r.languages.edges) count.set(node.name, { n: (count.get(node.name)?.n ?? 0) + size, c: node.color || C.mute });
+  for (const r of [...(withPrivate ?? repos), ...shared]) for (const { size, node } of r.languages.edges) count.set(node.name, { n: (count.get(node.name)?.n ?? 0) + size, c: node.color || C.mute });
   const all = [...count].sort((a, z) => z[1].n - a[1].n), sum = all.reduce((s, [, v]) => s + v.n, 0) || 1;
   let b = t(22, 36, langTitle, { size: 15, w: 700 }), x = 22;
   for (const [, v] of all) { const w = (v.n / sum) * (W - 44); b += `<rect x="${x.toFixed(1)}" y="56" width="${Math.max(1, w - 1.5).toFixed(1)}" height="7" fill="${v.c}"/>`; x += w; }
