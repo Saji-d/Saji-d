@@ -1,6 +1,6 @@
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/header-m.svg"><img src="assets/header.svg" width="100%" alt="Sajidur Rahman Sajid, full-stack software engineer, AI/ML, Dhaka"></picture></a>
 
-I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a developer at [Lumifi Solutions](https://www.lumifisolutions.com/) and a contract developer at [RemoteIntegrity](https://remoteintegrity.com/), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
+I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a Full-Stack Developer at [Lumifi Solutions](https://www.lumifisolutions.com/) and a contract Full-Stack Developer at [RemoteIntegrity](https://remoteintegrity.com/), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
 
 <p align="center">
 <a href="https://www.sajidur.me"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
