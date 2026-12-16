@@ -6,8 +6,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const root = new URL('..', import.meta.url);
 const b64 = (p, type) => `data:${type};base64,${readFileSync(new URL(p, root)).toString('base64')}`;
 const LOGIN = process.env.GITHUB_REPOSITORY_OWNER || 'Saji-d';
-// Client and company repositories. Never shown in the recently pushed card (matched by lowercase name).
-const UNTRACKED = new Set(['qualify-first', 'qualifyfirst', 'world-bridge', 'lumifi-website', 'lumifi-sms']);
+// Personal mirror copies of company repositories. Hidden from the recently pushed card so the same work
+// does not look like it was done twice; the company repositories themselves are shown.
+const MIRRORS = new Set(['qualify-first', 'world-bridge', 'lumifi-website', 'lumifi-sms']);
 
 /* ---------------------------------------------------------------- data */
 const LANGS = 'languages(first:30){edges{size node{name color}}}';
@@ -67,7 +68,7 @@ async function recentWork() {
     const data = await ask(`query($id:ID!){viewer{repositories(first:40,affiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],orderBy:{field:PUSHED_AT,direction:DESC}){
       nodes{name owner{login} isPrivate primaryLanguage{name} refs(refPrefix:"refs/heads/",first:50,orderBy:{field:TAG_COMMIT_DATE,direction:DESC}){nodes{target{... on Commit{history(first:1,author:{id:$id}){nodes{messageHeadline committedDate}}}}}}}}}}`, { id: viewer.id });
     const rows = data.viewer.repositories.nodes.flatMap((r) => {
-      if (UNTRACKED.has(r?.name?.toLowerCase())) return []; // client and company work kept private
+      if (r?.owner?.login === LOGIN && MIRRORS.has(r?.name?.toLowerCase())) return [];
       // Newest commit by the owner on any branch, not only the default branch.
       const commits = (r?.refs?.nodes ?? []).flatMap((b) => b?.target?.history?.nodes ?? []);
       const c = commits.sort((a, z) => Date.parse(z.committedDate) - Date.parse(a.committedDate))[0];
