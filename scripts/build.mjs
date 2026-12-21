@@ -1,21 +1,18 @@
 // Renders every card in assets/ and README.md. No dependencies.
-// node scripts/build.mjs            (needs GITHUB_TOKEN)
-// node scripts/build.mjs data.json  (use a saved GraphQL response)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// node scripts/build.mjs            (needs GITHUB_TOKEN and ACTIVITY_TOKEN)
+// node scripts/build.mjs data.json  (use a saved {data:{user}, stats} file)
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { collect } from './stats.mjs';
 
 const root = new URL('..', import.meta.url);
 const b64 = (p, type) => `data:${type};base64,${readFileSync(new URL(p, root)).toString('base64')}`;
 const LOGIN = process.env.GITHUB_REPOSITORY_OWNER || 'Saji-d';
-// Personal mirror copies of company repositories. Hidden from the recently pushed card so the same work
-// does not look like it was done twice; the company repositories themselves are shown.
-const MIRRORS = new Set(['qualify-first', 'world-bridge', 'lumifi-website', 'lumifi-sms']);
 
 /* ---------------------------------------------------------------- data */
 const LANGS = 'languages(first:30){edges{size node{name color}}}';
 const query = `query($login:String!){user(login:$login){
   createdAt
-  contributionsCollection{totalCommitContributions totalPullRequestContributions totalIssueContributions restrictedContributionsCount
-    contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
+  contributionsCollection{contributionCalendar{totalContributions}}
   repositories(first:100,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount
     nodes{name isPrivate pushedAt ${LANGS} primaryLanguage{name color} defaultBranchRef{target{... on Commit{messageHeadline}}}}}}}`;
 
@@ -47,8 +44,8 @@ async function privateLanguages() {
   }
 }
 
-// ACTIVITY_TOKEN (classic, `repo` scope) can see every repository the account can. The card shows
-// only repositories with a commit by the account owner, and only that commit's first words.
+// ACTIVITY_TOKEN (classic, `repo` scope) can see every repository the account can. A private repository
+// is shown only as "Private repository" with its language and date: never its owner, name or message.
 // Workflow logs are public: never log names, messages or API error text from here.
 async function recentWork() {
   const token = process.env.ACTIVITY_TOKEN;
@@ -68,14 +65,16 @@ async function recentWork() {
     const data = await ask(`query($id:ID!){viewer{repositories(first:40,affiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],orderBy:{field:PUSHED_AT,direction:DESC}){
       nodes{name owner{login} isPrivate primaryLanguage{name} refs(refPrefix:"refs/heads/",first:50,orderBy:{field:TAG_COMMIT_DATE,direction:DESC}){nodes{target{... on Commit{history(first:1,author:{id:$id}){nodes{messageHeadline committedDate}}}}}}}}}}`, { id: viewer.id });
     const rows = data.viewer.repositories.nodes.flatMap((r) => {
-      if (r?.owner?.login === LOGIN && MIRRORS.has(r?.name?.toLowerCase())) return [];
       // Newest commit by the owner on any branch, not only the default branch.
       const commits = (r?.refs?.nodes ?? []).flatMap((b) => b?.target?.history?.nodes ?? []);
       const c = commits.sort((a, z) => Date.parse(z.committedDate) - Date.parse(a.committedDate))[0];
       return c ? [{ owner: r.owner.login, name: r.name, isPrivate: r.isPrivate, language: r.primaryLanguage?.name, date: c.committedDate, message: c.messageHeadline }] : [];
     });
     if (!rows.some((r) => r.isPrivate)) throw new Error('no private rows');
-    return rows.sort((a, z) => Date.parse(z.date) - Date.parse(a.date));
+    rows.sort((a, z) => Date.parse(z.date) - Date.parse(a.date));
+    // mirrors push the same commit twice; keep one, then strip everything identifying from private rows
+    const once = [...new Map(rows.map((r) => [`${r.date}|${r.message}`, r])).values()];
+    return once.map((r) => (r.isPrivate ? { owner: '', name: 'Private repository', isPrivate: true, language: r.language, date: r.date, message: '' } : r));
   } catch {
     console.log('::warning::Recently pushed card is public-only: ACTIVITY_TOKEN could not read private repositories');
     return null;
@@ -114,81 +113,6 @@ async function sharedLanguages() {
   }
 }
 
-/**
- * GitHub's calendar skips commits that are only on a branch. This counts them: day → number.
- * A commit copied between repositories or rebased counts once; a branch already merged by PR
- * (squash included) is skipped, because the calendar has it. Newest 100 branches per repository.
- */
-async function branchOnlyCommits(ask, since) {
-  const id = (await ask('{viewer{id}}')).viewer.id;
-  const PAGE = 'pageInfo{hasNextPage endCursor} nodes{authoredDate messageHeadline}';
-  const onDefault = new Set(), onBranch = new Map();
-  const seen = new Set();
-  // a page with nothing new means the rest of this branch is history already read
-  const walk = async (commit, repoId, keep) => {
-    let history = commit?.history;
-    while (history) {
-      let news = false;
-      for (const c of history.nodes) {
-        const key = `${c.authoredDate}|${c.messageHeadline}`;
-        news ||= !seen.has(`${repoId}|${key}`);
-        seen.add(`${repoId}|${key}`);
-        keep(key, c.authoredDate.slice(0, 10));
-      }
-      if (!news || !history.pageInfo.hasNextPage) break;
-      const d = await ask(`query($repo:ID!,$oid:GitObjectID!,$id:ID!,$since:GitTimestamp!,$after:String!){node(id:$repo){... on Repository{object(oid:$oid){... on Commit{history(first:100,after:$after,since:$since,author:{id:$id}){${PAGE}}}}}}}`,
-        { repo: repoId, oid: commit.oid, id, since, after: history.pageInfo.endCursor });
-      history = d.node?.object?.history;
-    }
-  };
-  const ids = [];
-  let after = null;
-  do {
-    const { viewer } = await ask('query($after:String){viewer{repositories(first:100,after:$after,affiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],orderBy:{field:PUSHED_AT,direction:DESC}){pageInfo{hasNextPage endCursor} nodes{id pushedAt}}}}', { after });
-    const { nodes, pageInfo } = viewer.repositories;
-    const recent = nodes.filter((r) => r?.pushedAt >= since);
-    ids.push(...recent.map((r) => r.id));
-    after = pageInfo.hasNextPage && recent.length === nodes.length ? pageInfo.endCursor : null;
-  } while (after);
-  const readRepo = async (repoId) => {
-    const { node: repo } = await ask(`query($repo:ID!,$id:ID!,$since:GitTimestamp!){node(id:$repo){... on Repository{defaultBranchRef{name} refs(refPrefix:"refs/heads/",first:100){nodes{name associatedPullRequests(first:5,states:MERGED){nodes{headRefOid}}
-      target{... on Commit{oid history(first:100,since:$since,author:{id:$id}){${PAGE}}}}}}}}}`, { repo: repoId, id, since });
-    const isDefault = (ref) => ref.name === repo.defaultBranchRef?.name;
-    for (const ref of [...(repo?.refs?.nodes ?? [])].sort((a, z) => isDefault(z) - isDefault(a))) {
-      if (isDefault(ref)) await walk(ref.target, repoId, (key) => onDefault.add(key));
-      else if (!ref.associatedPullRequests.nodes.some((p) => p.headRefOid === ref.target?.oid)) await walk(ref.target, repoId, (key, day) => onBranch.set(key, day));
-    }
-  };
-  for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(readRepo));
-  const perDay = new Map();
-  for (const [key, day] of onBranch) if (!onDefault.has(key)) perDay.set(day, (perDay.get(day) || 0) + 1);
-  return perDay;
-}
-
-// Same rule as recentWork: only per-day counts leave here, and nothing is logged about them.
-async function branchWork(since) {
-  const token = process.env.ACTIVITY_TOKEN;
-  if (!token) return null;
-  const ask = async (query, variables) => {
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, variables }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    const { data } = await res.json(); // an organisation that blocks the token nulls only its own rows
-    if (!data) throw new Error('no data');
-    return data;
-  };
-  try {
-    if ((await ask('{viewer{login}}')).viewer.login !== LOGIN) throw new Error('wrong account');
-    return await branchOnlyCommits(ask, since);
-  } catch {
-    console.log('::warning::Branch commits are not counted this run: ACTIVITY_TOKEN could not read them');
-    return null;
-  }
-}
-
 async function load() {
   if (process.argv[2]) return JSON.parse(readFileSync(process.argv[2], 'utf8')).data.user;
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is required');
@@ -199,26 +123,27 @@ const user = await load();
 const withPrivate = await privateLanguages();
 const work = await recentWork();
 const shared = await sharedLanguages();
-const cc = user.contributionsCollection;
-const weeks = cc.contributionCalendar.weeks;
-if (!weeks?.length) throw new Error('Empty contribution calendar');
-const days = weeks.flatMap((w) => w.contributionDays);
-// days are the same objects as in weeks, so every card sees the added commits
-const branches = await branchWork(`${days[0].date}T00:00:00Z`);
-let branchTotal = 0;
-for (const d of days) {
-  const n = branches?.get(d.date) || 0;
-  d.contributionCount += n;
-  branchTotal += n;
+// One dataset for every activity figure. A failure stops the build, so the last good cards stay up.
+async function dataset() {
+  if (process.argv[2]) return JSON.parse(readFileSync(process.argv[2], 'utf8')).stats;
+  if (!process.env.ACTIVITY_TOKEN) throw new Error('ACTIVITY_TOKEN is required');
+  const fresh = await collect(process.env.ACTIVITY_TOKEN, LOGIN);
+  const file = new URL('assets/stats.json', root);
+  const old = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  if (old && fresh.allTime.total < old.allTime.total * 0.9 && !process.env.ALLOW_DROP) {
+    throw new Error('All-time total fell by more than 10%: check what the token can still read, or set ALLOW_DROP');
+  }
+  return fresh;
 }
-const total = cc.contributionCalendar.totalContributions + branchTotal;
+const data = await dataset();
+data.github = { contributions: user.contributionsCollection.contributionCalendar.totalContributions };
+const days = data.days.map((d) => ({ date: d.date, contributionCount: d.total }));
+const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, i) => ({ contributionDays: days.slice(i * 7, i * 7 + 7) }));
+const total = data.totals.total;
 const best = days.reduce((a, d) => (d.contributionCount > a.contributionCount ? d : a));
 const thisWeek = weeks.at(-1).contributionDays.reduce((s, d) => s + d.contributionCount, 0);
-let longest = 0, run = 0;
-for (const d of days) { run = d.contributionCount ? run + 1 : 0; longest = Math.max(longest, run); }
-let current = 0;
-// today may simply not have happened yet, so a zero on the last day does not break the streak
-for (let i = days.length - (days.at(-1).contributionCount ? 1 : 2); i >= 0 && days[i].contributionCount; i--) current++;
+const longest = data.longestStreak, current = data.currentStreak;
+const mix = [['Private commits', data.totals.privateCommits], ['Public commits', data.totals.publicCommits], ['Pull requests', data.totals.pullRequests], ['Issues', data.totals.issues], ['Code reviews', data.totals.reviews]];
 const repos = user.repositories.nodes.filter((r) => !r.isPrivate);
 const langTitle = withPrivate ? 'Languages by code size, all repos' : 'Languages by code size, public repos';
 // the profile repo itself is not a project; round down to a multiple of five so "+" stays true
@@ -349,8 +274,8 @@ const now = (m) => {
   list.forEach((r, i) => {
     const y = 80 + i * rowH;
     const tag = r.isPrivate ? `<tspan dx="10" font-family="J,ui-monospace,monospace" font-size="9.5" font-weight="400" fill="${C.acc}">PRIVATE</tspan>` : '';
-    b += `<text x="${x}" y="${y}" font-family="I,system-ui,sans-serif" font-size="${m ? 13.5 : 15}" fill="${C.mute}">${esc(cut(r.owner, 12))}/<tspan fill="${C.ink}" font-weight="700">${esc(cut(r.name, m ? 22 : 20))}</tspan>${tag}</text>`;
-    const msg = `${r.message.slice(0, 20).trimEnd()}--------`;
+    b += `<text x="${x}" y="${y}" font-family="I,system-ui,sans-serif" font-size="${m ? 13.5 : 15}" fill="${C.mute}">${r.owner ? `${esc(cut(r.owner, 12))}/` : ''}<tspan fill="${C.ink}" font-weight="700">${esc(cut(r.name, m ? 22 : 20))}</tspan>${r.owner ? tag : ''}</text>`;
+    const msg = r.message ? `${r.message.slice(0, 20).trimEnd()}--------` : '';
     const date = r.date.slice(0, 10);
     if (m) b += t(x, y + 20, msg, { size: 10.5, fill: C.mute, mono: true }) + t(W - x, y + 20, date, { size: 10.5, fill: C.mute, mono: true, anchor: 'end' });
     else b += t(422, y, msg, { size: 11, fill: C.mute, mono: true }) + t(W - x, y, `${r.language?.replace(' Notebook', '') ?? 'Other'} · ${date}`, { size: 11, fill: C.mute, mono: true, anchor: 'end' });
@@ -437,19 +362,19 @@ const research = (m) => {
 
 const overview = () => {
   const W = 412, H = 232, r = 52, circ = 2 * Math.PI * r;
-  const share = total ? cc.restrictedContributionsCount / total : 0;
+  const share = total ? data.totals.privateCommits / total : 0;
   let b = `<defs><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-  b += t(22, 36, 'GitHub, last 12 months', { size: 15, w: 700 });
+  b += t(22, 36, 'All branches, last 12 months', { size: 15, w: 700 });
   const o = r + 10;
   b += `<g transform="translate(90 115)">`
     + [['#8b7cf6', 5], ['#3fd6b0', 7], ['#f2b84b', 9]].map(([c, d], i) => `<circle class="gif" r="3" fill="${c}" filter="url(#glow)"><animateMotion dur="${d}s" begin="-${i * 2}s" repeatCount="indefinite" path="M${o},0 a${o},${o} 0 1,1 -${o * 2},0 a${o},${o} 0 1,1 ${o * 2},0"/></circle>`).join('')
     + '</g>';
   b += `<circle cx="90" cy="115" r="${r}" fill="none" stroke="${C.line}" stroke-width="6"/><circle class="ring" cx="90" cy="115" r="${r}" fill="none" stroke="${C.acc}" stroke-width="6" stroke-linecap="round" filter="url(#glow)" stroke-dasharray="${(circ * share).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 90 115)"/>`;
   b += t(90, 115, num(total), { size: 22, w: 700, anchor: 'middle' }) + t(90, 133, 'contributions', { size: 10.5, fill: C.mute, anchor: 'middle' });
-  [[num(cc.totalCommitContributions), 'Public commits'], [num(cc.restrictedContributionsCount), 'Private'], [num(days.filter((d) => d.contributionCount).length), 'Active days'], [num(user.repositories.totalCount), 'Public repos']]
+  [[num(data.totals.publicCommits), 'Public commits'], [num(data.totals.privateCommits), 'Private commits'], [num(data.totals.pullRequests + data.totals.issues + data.totals.reviews), 'PRs, reviews'], [num(data.activeDays), 'Active days']]
     .forEach(([v, l], i) => { const x = 180 + (i % 2) * 116, y = 94 + Math.floor(i / 2) * 58; b += t(x, y, v, { size: 22, w: 700 }) + label(x, y + 18, l, { size: 9.5, space: 0.8 }); });
-  b += rule(22, W - 22, 188) + label(22, 212, `Ring: private share ${Math.round(share * 100)}%`, { size: 10 });
-  return svg(W, H, `${total} contributions in twelve months, ${cc.restrictedContributionsCount} private.`, b);
+  b += rule(22, W - 22, 188) + label(22, 212, `GitHub’s own graph: ${num(data.github.contributions)}`, { size: 10 });
+  return svg(W, H, `${total} contributions across all branches in twelve months, ${data.totals.privateCommits} of them private commits. GitHub’s own graph shows ${data.github.contributions}.`, b);
 };
 
 const languages = () => {
@@ -478,7 +403,7 @@ const iso = (m) => {
   const ox = m ? 40 : 150, oy = m ? 188 : 120;
   const P = (w, d) => [ox + (w - d) * ux + 6 * ux, oy + (w + d) * uy];
   const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
-  let b = t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
+  let b = t(x, 42, m ? 'All branches, last 12 months' : 'All branches, 12 months', { size: 15, w: 700 });
   const amp = m ? 11 : 20, period = 7;
   const order = weeks.flatMap((wk, w) => wk.contributionDays.map((day) => ({ w, d: new Date(day.date + 'T00:00:00Z').getUTCDay(), c: day.contributionCount })));
   const columns = weeks.map(() => '');
@@ -556,7 +481,6 @@ const grid = (m) => {
   b += `<g class="still">${plain}</g><g class="gif">${eaten}${snake}</g>`;
   const gridW = shown.length * pitch, gridB = top + 7 * pitch;
   b += `<g class="walk">${cat(x - 6, top - 42, 40)}</g>`;
-  const mix = [['Private work', cc.restrictedContributionsCount], ['Public commits', cc.totalCommitContributions], ['Pull requests', cc.totalPullRequestContributions], ['Issues', cc.totalIssueContributions]];
   const sum = mix.reduce((s, [, v]) => s + v, 0) || 1;
   const mx = m ? x : 602, mw = m ? W - 2 * x : W - 44 - mx;
   let y = m ? gridB + 36 : 40;
@@ -566,11 +490,28 @@ const grid = (m) => {
     const pct = (v / sum) * 100;
     b += t(mx, y, name, { size: 12.5 }) + t(mx + mw, y, pct && pct < 1 ? '<1%' : `${Math.round(pct)}%`, { size: 11, fill: C.mute, mono: true, anchor: 'end' });
     b += `<rect x="${mx}" y="${y + 6}" width="${mw}" height="3" fill="${C.line}"/><rect x="${mx}" y="${y + 6}" width="${((mw * pct) / 100).toFixed(1)}" height="3" fill="${C.acc}"/>`;
-    y += 27;
+    y += 25;
   }
-  return svg(W, m ? y + 4 : 196, `One square per day. Activity mix: ${mix.map(([k, v]) => `${k} ${v}`).join(', ')}.`, b, {
+  return svg(W, m ? y + 4 : 206, `One square per day. Activity mix: ${mix.map(([k, v]) => `${k} ${v}`).join(', ')}.`, b, {
     css: `.walk{animation:wk 22s linear infinite alternate}@keyframes wk{to{transform:translateX(${(gridW - 30).toFixed(0)}px)}}`,
   });
+};
+
+const activity = (m) => {
+  const W = m ? 420 : 846, H = m ? 260 : 236, x = m ? 26 : 44;
+  const months = Object.entries(data.months), top = Math.max(1, ...months.map(([, v]) => v.total));
+  const step = (W - 2 * x) / months.length, base = 150;
+  let b = t(x, 40, 'By month and year', { size: 15, w: 700 }) + label(W - x, 40, 'All branches', { anchor: 'end' });
+  months.forEach(([key, v], i) => {
+    const h = v.total ? Math.max(2, (v.total / top) * 70) : 0, cx = x + i * step + step / 2;
+    b += `<rect x="${(cx - step * 0.3).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(step * 0.6).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${C.acc}"/>`;
+    b += t(cx.toFixed(1), base - h - 6, num(v.total), { size: m ? 8 : 10, fill: C.mute, mono: true, anchor: 'middle' }) + t(cx.toFixed(1), base + 16, mon(`${key}-01`), { size: m ? 8 : 10, fill: C.mute, mono: true, anchor: 'middle' });
+  });
+  b += rule(x, W - x, 180);
+  const years = Object.entries(data.years).slice(-(m ? 3 : 5));
+  const cells = [...years.map(([y, v]) => [num(v.total), y]), [num(data.allTime.total), 'All time'], [`${data.allTime.longestStreak} days`, 'Best streak ever']];
+  cells.forEach(([v, l], i) => { const cx = x + i * ((W - 2 * x) / cells.length); b += t(cx, 208, v, { size: m ? 15 : 20, w: 700 }) + label(cx, 226, l, { size: m ? 8 : 9.5, space: 0.6 }); });
+  return svg(W, H, `Contributions by month and year across all branches. All time: ${data.allTime.total}.`, b);
 };
 
 const footer = (m) => {
@@ -608,7 +549,7 @@ const projects = {
   'aria-erp': project({ name: 'Aria ERP', glyph: 'ledger', tag: 'case study', stack: 'Next.js · Prisma · PostgreSQL', text: 'Cloud ERP for service businesses: sales, purchasing, stock and finance in one place. In development.' }),
 };
 
-const wide = { header, available, stats, now, research, iso, grid, footer, ...Object.fromEntries(Object.entries(roles).map(([k, v]) => [`role-${k}`, v])) };
+const wide = { header, available, stats, now, research, iso, grid, activity, footer, ...Object.fromEntries(Object.entries(roles).map(([k, v]) => [`role-${k}`, v])) };
 const cards = Object.fromEntries(Object.entries(projects).map(([k, v]) => [`project-${k}`, v]));
 
 mkdirSync(new URL('assets/', root), { recursive: true });
@@ -619,6 +560,7 @@ const write = (name, data) => {
 };
 for (const [k, f] of Object.entries(wide)) { write(k, f(false)); write(`${k}-m`, f(true)); }
 for (const [k, f] of Object.entries(cards)) write(k, f(false));
+writeFileSync(new URL('assets/stats.json', root), JSON.stringify(data) + '\n');
 write('overview', overview());
 write('languages', languages());
 const badges = { site: ['sajidur.me', '#7c5cf0'], resume: ['Résumé', '#1f8a5b'], linkedin: ['LinkedIn', '#0a66c2'], email: ['Email', '#c2413a'] };
@@ -672,13 +614,17 @@ ${half('project-aria-erp', `${S}/projects/aria-erp`, 'Aria ERP')}
 ${full('research', `${S}/research/neuronscreen`, 'Research and machine learning studies')}
 
 <p align="center">
-${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, last 12 months')}
+${half('overview', `https://github.com/${LOGIN}`, 'All-branch activity overview, last 12 months')}
 ${half('languages', `https://github.com/${LOGIN}?tab=repositories`, langTitle)}
 </p>
 
 ${full('iso', '', 'Isometric contribution chart, last 12 months')}
 
 ${full('grid', '', 'Contribution grid and activity mix')}
+
+${full('activity', '', 'Contributions by month and year')}
+
+<sub>The activity cards count my unique commits on every branch, public and private, plus pull requests, issues and reviews, by day in Dhaka time. GitHub’s own graph counts default branches only and counts a commit again in each mirrored repository, so the two totals differ.</sub>
 
 ${full('footer', S, 'You scrolled this far? Hire me already.')}
 `;

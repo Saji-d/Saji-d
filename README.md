@@ -33,12 +33,16 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 <a href="https://www.sajidur.me/research/neuronscreen"><picture><source media="(max-width: 600px)" srcset="assets/research-m.svg"><img src="assets/research.svg" width="100%" alt="Research and machine learning studies"></picture></a>
 
 <p align="center">
-<a href="https://github.com/Saji-d"><img src="assets/overview.svg" width="412" alt="GitHub activity overview, last 12 months"></a>
+<a href="https://github.com/Saji-d"><img src="assets/overview.svg" width="412" alt="All-branch activity overview, last 12 months"></a>
 <a href="https://github.com/Saji-d?tab=repositories"><img src="assets/languages.svg" width="412" alt="Languages by code size, all repos"></a>
 </p>
 
 <picture><source media="(max-width: 600px)" srcset="assets/iso-m.svg"><img src="assets/iso.svg" width="100%" alt="Isometric contribution chart, last 12 months"></picture>
 
 <picture><source media="(max-width: 600px)" srcset="assets/grid-m.svg"><img src="assets/grid.svg" width="100%" alt="Contribution grid and activity mix"></picture>
+
+<picture><source media="(max-width: 600px)" srcset="assets/activity-m.svg"><img src="assets/activity.svg" width="100%" alt="Contributions by month and year"></picture>
+
+<sub>The activity cards count my unique commits on every branch, public and private, plus pull requests, issues and reviews, by day in Dhaka time. GitHub’s own graph counts default branches only and counts a commit again in each mirrored repository, so the two totals differ.</sub>
 
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="You scrolled this far? Hire me already."></picture></a>
