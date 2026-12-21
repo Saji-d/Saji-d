@@ -114,6 +114,81 @@ async function sharedLanguages() {
   }
 }
 
+/**
+ * GitHub's calendar skips commits that are only on a branch. This counts them: day → number.
+ * A commit copied between repositories or rebased counts once; a branch already merged by PR
+ * (squash included) is skipped, because the calendar has it. Newest 100 branches per repository.
+ */
+async function branchOnlyCommits(ask, since) {
+  const id = (await ask('{viewer{id}}')).viewer.id;
+  const PAGE = 'pageInfo{hasNextPage endCursor} nodes{authoredDate messageHeadline}';
+  const onDefault = new Set(), onBranch = new Map();
+  const seen = new Set();
+  // a page with nothing new means the rest of this branch is history already read
+  const walk = async (commit, repoId, keep) => {
+    let history = commit?.history;
+    while (history) {
+      let news = false;
+      for (const c of history.nodes) {
+        const key = `${c.authoredDate}|${c.messageHeadline}`;
+        news ||= !seen.has(`${repoId}|${key}`);
+        seen.add(`${repoId}|${key}`);
+        keep(key, c.authoredDate.slice(0, 10));
+      }
+      if (!news || !history.pageInfo.hasNextPage) break;
+      const d = await ask(`query($repo:ID!,$oid:GitObjectID!,$id:ID!,$since:GitTimestamp!,$after:String!){node(id:$repo){... on Repository{object(oid:$oid){... on Commit{history(first:100,after:$after,since:$since,author:{id:$id}){${PAGE}}}}}}}`,
+        { repo: repoId, oid: commit.oid, id, since, after: history.pageInfo.endCursor });
+      history = d.node?.object?.history;
+    }
+  };
+  const ids = [];
+  let after = null;
+  do {
+    const { viewer } = await ask('query($after:String){viewer{repositories(first:100,after:$after,affiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],orderBy:{field:PUSHED_AT,direction:DESC}){pageInfo{hasNextPage endCursor} nodes{id pushedAt}}}}', { after });
+    const { nodes, pageInfo } = viewer.repositories;
+    const recent = nodes.filter((r) => r?.pushedAt >= since);
+    ids.push(...recent.map((r) => r.id));
+    after = pageInfo.hasNextPage && recent.length === nodes.length ? pageInfo.endCursor : null;
+  } while (after);
+  const readRepo = async (repoId) => {
+    const { node: repo } = await ask(`query($repo:ID!,$id:ID!,$since:GitTimestamp!){node(id:$repo){... on Repository{defaultBranchRef{name} refs(refPrefix:"refs/heads/",first:100){nodes{name associatedPullRequests(first:5,states:MERGED){nodes{headRefOid}}
+      target{... on Commit{oid history(first:100,since:$since,author:{id:$id}){${PAGE}}}}}}}}}`, { repo: repoId, id, since });
+    const isDefault = (ref) => ref.name === repo.defaultBranchRef?.name;
+    for (const ref of [...(repo?.refs?.nodes ?? [])].sort((a, z) => isDefault(z) - isDefault(a))) {
+      if (isDefault(ref)) await walk(ref.target, repoId, (key) => onDefault.add(key));
+      else if (!ref.associatedPullRequests.nodes.some((p) => p.headRefOid === ref.target?.oid)) await walk(ref.target, repoId, (key, day) => onBranch.set(key, day));
+    }
+  };
+  for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(readRepo));
+  const perDay = new Map();
+  for (const [key, day] of onBranch) if (!onDefault.has(key)) perDay.set(day, (perDay.get(day) || 0) + 1);
+  return perDay;
+}
+
+// Same rule as recentWork: only per-day counts leave here, and nothing is logged about them.
+async function branchWork(since) {
+  const token = process.env.ACTIVITY_TOKEN;
+  if (!token) return null;
+  const ask = async (query, variables) => {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const { data } = await res.json(); // an organisation that blocks the token nulls only its own rows
+    if (!data) throw new Error('no data');
+    return data;
+  };
+  try {
+    if ((await ask('{viewer{login}}')).viewer.login !== LOGIN) throw new Error('wrong account');
+    return await branchOnlyCommits(ask, since);
+  } catch {
+    console.log('::warning::Branch commits are not counted this run: ACTIVITY_TOKEN could not read them');
+    return null;
+  }
+}
+
 async function load() {
   if (process.argv[2]) return JSON.parse(readFileSync(process.argv[2], 'utf8')).data.user;
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is required');
@@ -128,7 +203,15 @@ const cc = user.contributionsCollection;
 const weeks = cc.contributionCalendar.weeks;
 if (!weeks?.length) throw new Error('Empty contribution calendar');
 const days = weeks.flatMap((w) => w.contributionDays);
-const total = cc.contributionCalendar.totalContributions;
+// days are the same objects as in weeks, so every card sees the added commits
+const branches = await branchWork(`${days[0].date}T00:00:00Z`);
+let branchTotal = 0;
+for (const d of days) {
+  const n = branches?.get(d.date) || 0;
+  d.contributionCount += n;
+  branchTotal += n;
+}
+const total = cc.contributionCalendar.totalContributions + branchTotal;
 const best = days.reduce((a, d) => (d.contributionCount > a.contributionCount ? d : a));
 const thisWeek = weeks.at(-1).contributionDays.reduce((s, d) => s + d.contributionCount, 0);
 let longest = 0, run = 0;
