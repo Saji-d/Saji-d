@@ -619,6 +619,10 @@ const write = (name, data) => {
 };
 for (const [k, f] of Object.entries(wide)) { write(k, f(false)); write(`${k}-m`, f(true)); }
 for (const [k, f] of Object.entries(cards)) write(k, f(false));
+// the BetterTab widget reads this, so it shows the same numbers as the cards: dates and counts only
+writeFileSync(new URL('assets/stats.json', root), JSON.stringify({ version: 1, login: LOGIN, utcOffsetMinutes: 360,
+  github: { contributions: cc.contributionCalendar.totalContributions }, totals: { total },
+  days: days.map((d) => ({ date: d.date, total: d.contributionCount })) }) + '\n');
 write('overview', overview());
 write('languages', languages());
 const badges = { site: ['sajidur.me', '#7c5cf0'], resume: ['Résumé', '#1f8a5b'], linkedin: ['LinkedIn', '#0a66c2'], email: ['Email', '#c2413a'] };
