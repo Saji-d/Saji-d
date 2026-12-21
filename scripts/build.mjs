@@ -75,9 +75,7 @@ async function recentWork() {
       return c ? [{ owner: r.owner.login, name: r.name, isPrivate: r.isPrivate, language: r.primaryLanguage?.name, date: c.committedDate, message: c.messageHeadline }] : [];
     });
     if (!rows.some((r) => r.isPrivate)) throw new Error('no private rows');
-    rows.sort((a, z) => Date.parse(z.date) - Date.parse(a.date));
-    // private repositories are anonymous before they reach a card: no owner, name or message
-    return rows.map((r) => (r.isPrivate ? { ...r, owner: '', name: 'Private repository', message: '' } : r));
+    return rows.sort((a, z) => Date.parse(z.date) - Date.parse(a.date));
   } catch {
     console.log('::warning::Recently pushed card is public-only: ACTIVITY_TOKEN could not read private repositories');
     return null;
@@ -351,8 +349,8 @@ const now = (m) => {
   list.forEach((r, i) => {
     const y = 80 + i * rowH;
     const tag = r.isPrivate ? `<tspan dx="10" font-family="J,ui-monospace,monospace" font-size="9.5" font-weight="400" fill="${C.acc}">PRIVATE</tspan>` : '';
-    b += `<text x="${x}" y="${y}" font-family="I,system-ui,sans-serif" font-size="${m ? 13.5 : 15}" fill="${C.mute}">${r.owner ? `${esc(cut(r.owner, 12))}/` : ''}<tspan fill="${C.ink}" font-weight="700">${esc(cut(r.name, m ? 22 : 20))}</tspan>${r.owner ? tag : ''}</text>`;
-    const msg = r.message ? `${r.message.slice(0, 20).trimEnd()}--------` : '';
+    b += `<text x="${x}" y="${y}" font-family="I,system-ui,sans-serif" font-size="${m ? 13.5 : 15}" fill="${C.mute}">${esc(cut(r.owner, 12))}/<tspan fill="${C.ink}" font-weight="700">${esc(cut(r.name, m ? 22 : 20))}</tspan>${tag}</text>`;
+    const msg = `${r.message.slice(0, 20).trimEnd()}--------`;
     const date = r.date.slice(0, 10);
     if (m) b += t(x, y + 20, msg, { size: 10.5, fill: C.mute, mono: true }) + t(W - x, y + 20, date, { size: 10.5, fill: C.mute, mono: true, anchor: 'end' });
     else b += t(422, y, msg, { size: 11, fill: C.mute, mono: true }) + t(W - x, y, `${r.language?.replace(' Notebook', '') ?? 'Other'} · ${date}`, { size: 11, fill: C.mute, mono: true, anchor: 'end' });
