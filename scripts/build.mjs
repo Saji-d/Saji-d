@@ -223,7 +223,8 @@ const repos = user.repositories.nodes.filter((r) => !r.isPrivate);
 const langTitle = withPrivate ? 'Languages by code size, all repos' : 'Languages by code size, public repos';
 // the profile repo itself is not a project; round down to a multiple of five so "+" stays true
 const projectCount = `${Math.floor((user.repositories.totalCount - 1) / 5) * 5}+`;
-const statsAlt = `3.91 CGPA at AIUB, 5 Dean’s Awards, ${projectCount} public repositories, ${num(total)} contributions in the last 12 months`;
+const yearsOnGitHub = `${Math.floor((Date.now() - new Date(user.createdAt)) / (365.25 * 864e5))}+`;
+const statsAlt = `3.91 CGPA at AIUB, 5 Dean’s Awards, ${projectCount} public repositories, ${yearsOnGitHub} years on GitHub`;
 
 /* ---------------------------------------------------------------- drawing */
 const C = { bg: '#0a0a0b', line: '#26262a', soft: '#1a1a1e', ink: '#ffffff', mute: '#a8a49c', acc: '#8b7cf6', green: '#3fb950' };
@@ -328,7 +329,7 @@ const available = (m) => {
 
 const stats = (m) => {
   const W = m ? 420 : 846, H = m ? 208 : 122;
-  const items = [['3.91', 'CGPA at AIUB'], ['5×', 'Dean’s Awards'], [projectCount, 'Public repositories'], [num(total), 'Contributions, 12 months']];
+  const items = [['3.91', 'CGPA at AIUB'], ['5×', 'Dean’s Awards'], [projectCount, 'Public repositories'], [yearsOnGitHub, 'Years on GitHub']];
   let b = '';
   items.forEach(([v, l], i) => {
     const x = m ? 26 + (i % 2) * 200 : 44 + i * 196, y = m ? 54 + Math.floor(i / 2) * 94 : 56;
