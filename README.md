@@ -16,11 +16,13 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 <a href="https://github.com/Saji-d?tab=repositories&sort=pushed"><picture><source media="(max-width: 600px)" srcset="assets/now-m.svg"><img src="assets/now.svg" width="100%" alt="Recently pushed repositories"></picture></a>
 
 <p align="center">
-<a href="https://voicecon.app/"><img src="assets/project-voicecon.svg" width="412" alt="VoiceCon"></a>
-<a href="https://www.sajidur.me/projects/lumifi-sms"><img src="assets/project-lumifi-sms.svg" width="412" alt="Lumifi SMS"></a>
-<a href="https://www.sajidur.me/projects/invoicepilot"><img src="assets/project-invoicepilot.svg" width="412" alt="InvoicePilot"></a>
 <a href="https://www.sajidur.me/projects/aria-erp"><img src="assets/project-aria-erp.svg" width="412" alt="Aria ERP"></a>
+<a href="https://www.sajidur.me/projects/lumifi-sms"><img src="assets/project-lumifi-sms.svg" width="412" alt="Lumifi SMS"></a>
+<a href="https://qualifyfirst.com.au/"><img src="assets/project-qualify-first.svg" width="412" alt="Qualify First"></a>
+<a href="https://voicecon.app/"><img src="assets/project-voicecon.svg" width="412" alt="VoiceCon"></a>
 </p>
+
+<p align="center"><sub>More projects, case studies and write-ups at <a href="https://www.sajidur.me/projects">sajidur.me/projects</a></sub></p>
 
 <p align="center">
 <a href="https://github.com/Saji-d"><img src="assets/overview.svg" width="412" alt="GitHub activity overview, last 12 months"></a>
