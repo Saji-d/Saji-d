@@ -450,8 +450,9 @@ const iso = (m) => {
     last = mo;
   });
   const top = [[num(total), 'Total', C.acc], [num(thisWeek), 'This week', C.ink], [num(best.contributionCount), 'Best day', C.ink]];
+  const gapPx = 34, widths = top.map(([v, l]) => Math.max([...String(v)].reduce((n, ch) => n + (ch === ',' ? 8 : 16), 0), l.length * 7.5)), xs = [496, 496 + widths[0] + gapPx, 496 + widths[0] + widths[1] + gapPx * 2];
   top.forEach(([v, l, c], i) => {
-    const tx = m ? 22 + [0, 110, 220][i] : 496 + [0, 100, 196][i], ty = m ? 90 : 68;
+    const tx = m ? 22 + [0, 110, 220][i] : xs[i], ty = m ? 90 : 68;
     b += t(tx, ty, v, { size: m ? 22 : 26, w: 700, fill: c }) + label(tx, ty + 20, l, { size: m ? 9 : 10 });
   });
   [[longest, 'Longest streak'], [current, 'Current streak']].forEach(([v, l], i) => {
