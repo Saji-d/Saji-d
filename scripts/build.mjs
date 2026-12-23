@@ -367,6 +367,7 @@ const GLYPH = {
   learners: () => `<path d="M50 6L92 22 50 38 8 22Z" fill="#17171b" stroke="#d8d6d1" stroke-width="2"/><path d="M26 30v12c14 10 34 10 48 0V30" fill="none" stroke="#8d8a83" stroke-width="2"/><g class="tassel"><path d="M92 22v22" stroke="${C.acc}" stroke-width="2"/><circle cx="92" cy="47" r="4" fill="${C.acc}"/></g>${[0, 1, 2, 3].map((i) => `<circle class="step" style="animation-delay:-${(1.8 - i * 0.45).toFixed(2)}s" cx="${26 + i * 16}" cy="59" r="3.5" fill="${C.acc}"/>`).join('')}`,
   invoice: () => `<path d="M24 2h40l12 12v50H24Z" fill="#17171b" stroke="#8d8a83" stroke-width="1.5"/>${[18, 27, 36, 45].map((y, i) => `<rect x="32" y="${y}" width="${[22, 36, 30, 18][i]}" height="3" fill="#55535c"/>`).join('')}<rect class="scan" x="18" y="12" width="64" height="2" fill="${C.acc}"/><circle cx="76" cy="52" r="12" fill="${C.bg}" stroke="${C.green}" stroke-width="2"/><path class="tick" d="M70 52l4 4 8-9" fill="none" stroke="${C.green}" stroke-width="2.5" stroke-linecap="round"/>`,
   ledger: () => `${[18, 32, 24, 46, 38, 52].map((h, i) => `<rect class="grow" style="animation-delay:-${(i * 0.3).toFixed(2)}s" x="${6 + i * 16}" y="${62 - h}" width="9" height="${h}" rx="2" fill="${i % 2 ? C.acc : '#8d8a83'}"/>`).join('')}<path class="flow" d="M10 34L26 20 42 28 58 10 74 18 92 4" fill="none" stroke="#d8d6d1" stroke-width="2" stroke-dasharray="5 4"/>`,
+  cms: () => `<rect x="10" y="4" width="80" height="56" rx="4" fill="#17171b" stroke="#8d8a83" stroke-width="1.5"/><rect x="10" y="4" width="80" height="11" rx="4" fill="#26262a"/><circle cx="18" cy="9.5" r="1.6" fill="#8d8a83"/><circle cx="24" cy="9.5" r="1.6" fill="#8d8a83"/>${[24, 32, 40].map((y, i) => `<rect x="18" y="${y}" width="${[44, 56, 30][i]}" height="3" fill="${i === 1 ? C.acc : '#55535c'}"/>`).join('')}<rect class="scan" x="14" y="17" width="72" height="2" fill="${C.acc}"/><rect x="18" y="49" width="22" height="6" rx="2" fill="${C.green}"/>`,
   pitch: () => `<g fill="none" stroke="#8d8a83" stroke-width="1.5"><rect x="2" y="6" width="98" height="52" rx="2"/><path d="M51 6V58"/><circle cx="51" cy="32" r="11"/><path d="M2 20h15v24H2M100 20H85v24h15"/></g><circle class="blip" cx="72" cy="22" r="4" fill="${C.acc}"/>`,
 };
 
@@ -537,10 +538,11 @@ const footer = (m) => {
 
 /* ---------------------------------------------------------------- content */
 const projects = {
+  'qualify-first': project({ name: 'Qualify First', glyph: 'cms', tag: 'qualifyfirst.com.au', stack: 'Astro · React · Three.js · MySQL', text: 'Website and custom admin CMS for an Australian RPL facilitator, live in production.' }),
   voicecon: project({ name: 'VoiceCon', glyph: 'wave', tag: 'voicecon.app', stack: 'Kotlin · Fastify · Twilio · PyTorch', text: 'Live AI voice conversion over normal phone calls: Android app, backend, media gateway and GPU worker.' }),
   'lumifi-sms': project({ name: 'Lumifi SMS', glyph: 'learners', tag: 'case study', stack: 'Next.js · TypeScript · PostgreSQL', text: 'Student and learning platform for Australian training providers, from application to certificate. In development.' }),
   invoicepilot: project({ name: 'InvoicePilot', glyph: 'invoice', tag: 'case study', stack: 'FastAPI · OCR · Redis · PostgreSQL', text: 'AI invoice extraction, validation, duplicate and fraud checks before invoices reach finance teams.' }),
-  'aria-erp': project({ name: 'Aria ERP', glyph: 'ledger', tag: 'case study', stack: 'Next.js · Prisma · PostgreSQL', text: 'Cloud ERP for service businesses: sales, purchasing, stock and finance in one place. In development.' }),
+  'aria-erp': project({ name: 'Aria ERP', glyph: 'ledger', tag: 'case study', stack: 'Next.js · Prisma · PostgreSQL', text: 'One ERP for Aria Business Solutions: 21 departments across 7 divisions on a single platform. In development.' }),
 };
 
 const wide = { header, available, stats, now, iso, grid, footer };
@@ -594,11 +596,13 @@ ${full('stats', S, statsAlt)}
 ${full('now', `https://github.com/${LOGIN}?tab=repositories&sort=pushed`, 'Recently pushed repositories')}
 
 <p align="center">
-${half('project-voicecon', 'https://voicecon.app/', 'VoiceCon')}
-${half('project-lumifi-sms', `${S}/projects/lumifi-sms`, 'Lumifi SMS')}
-${half('project-invoicepilot', `${S}/projects/invoicepilot`, 'InvoicePilot')}
 ${half('project-aria-erp', `${S}/projects/aria-erp`, 'Aria ERP')}
+${half('project-lumifi-sms', `${S}/projects/lumifi-sms`, 'Lumifi SMS')}
+${half('project-qualify-first', 'https://qualifyfirst.com.au/', 'Qualify First')}
+${half('project-voicecon', 'https://voicecon.app/', 'VoiceCon')}
 </p>
+
+<p align="center"><sub>More projects, case studies and write-ups at <a href="${S}/projects">sajidur.me/projects</a></sub></p>
 
 <p align="center">
 ${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, last 12 months')}
