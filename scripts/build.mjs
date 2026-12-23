@@ -359,26 +359,6 @@ const now = (m) => {
   return svg(W, H, `Recently pushed repositories: ${list.map((r) => r.name).join(', ')}.`, b);
 };
 
-const role = ({ when, org, title, link, items }) => (m) => {
-  const W = m ? 420 : 846, x = m ? 26 : 34;
-  let b = label(x, 40, when);
-  if (!m) b += t(W - x, 40, `${link} ↗`, { size: 12, fill: C.acc, mono: true, anchor: 'end' });
-  const head = para(x, 93, title, W - x * 2, { size: m ? 13 : 14, fill: C.mute }, 19);
-  const line = 93 + head.h;
-  b += t(x, 70, org, { size: m ? 20 : 24, w: 700, space: -0.4 }) + head.svg;
-  b += rule(x, W - x, line, C.soft) + `<rect x="${x}" y="${line - 0.75}" width="56" height="1.5" fill="${C.acc}"/>`;
-  let y = line + 28;
-  for (const [name, text] of items) {
-    b += sq(x + 1, y - 8);
-    if (name) b += t(x + 15, y, name, { size: 14, w: 700 });
-    const tx = m || !name ? x + 15 : x + 125;
-    const p = para(tx, m && name ? y + 21 : y, text, (m ? W - x : W - 120) - tx, { size: m ? 13.5 : 14, fill: '#dcdad6' });
-    b += p.svg;
-    y += p.h + (m && name ? 21 : 0) + 10;
-  }
-  return svg(W, y + 8, `${org}, ${title}, ${when}. ${items.map((i) => i.filter(Boolean).join(': ')).join(' ')}`, b);
-};
-
 // small line drawings in the corner of each project card
 const GLYPH = {
   wave: () => [6, 14, 26, 40, 22, 34, 48, 30, 16, 36, 20, 10, 6].map((h, i) => `<rect class="bar" style="animation-delay:-${(i * 0.17).toFixed(2)}s" x="${i * 8}" y="${30 - h / 2}" width="3" height="${h}" rx="1.5" fill="${i > 5 ? C.acc : '#8d8a83'}"/>`).join(''),
@@ -406,33 +386,6 @@ const project = ({ name, text, stack, tag, glyph }) => (m) => {
 .grow{transform-box:fill-box;transform-origin:bottom;animation:gr 2s ease-in-out infinite}@keyframes gr{50%{transform:scaleY(.55)}}
 .flow{animation:fw 1.2s linear infinite}@keyframes fw{to{stroke-dashoffset:-18}}`,
   });
-};
-
-const research = (m) => {
-  const W = m ? 420 : 846, x = m ? 26 : 44;
-  const rows = [
-    ['Group', 'Stacked ensemble for cognitive symptoms in students at sleep risk', 'Paper forthcoming'],
-    ['Course', 'Water turbidity classification from phone photos with fine-tuning', 'Computer vision'],
-    ['Course', 'Early warning model for high-value customer drop-off', 'Data science'],
-    ['Course', 'Twitter sentiment analysis with TF-IDF and Naïve Bayes', 'NLP'],
-    ['Course', 'Explainable Bangla toxic comment detection with BanglaBERT', 'Data mining'],
-  ];
-  let b = label(x, 40, 'Research and ML studies') + (m ? '' : label(W - x, 40, 'AIUB', { anchor: 'end' }));
-  let y = 80;
-  for (const [kind, title, venue] of rows) {
-    b += t(x, y, kind, { size: 11, fill: kind === 'Group' ? C.acc : C.mute, mono: true });
-    if (m) {
-      const p = para(x, y + 22, title, W - x * 2, { size: 13.5 });
-      b += p.svg + t(W - x, y, venue, { size: 11, fill: C.mute, anchor: 'end' });
-      y += p.h + 34;
-    } else {
-      b += t(112, y, title, { size: 14 }) + t(W - x, y, venue, { size: 12.5, fill: C.mute, anchor: 'end' });
-      y += 40;
-    }
-    b += rule(x, W - x, y - (m ? 18 : 22), C.soft);
-    if (m) y += 6;
-  }
-  return svg(W, y - 4, `Research and ML studies: ${rows.map((r) => r[1]).join('; ')}.`, b);
 };
 
 const overview = () => {
@@ -479,7 +432,6 @@ const iso = (m) => {
   const P = (w, d) => [ox + (w - d) * ux + 6 * ux, oy + (w + d) * uy];
   const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
   let b = t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
-  const amp = m ? 11 : 20, period = 7;
   const order = weeks.flatMap((wk, w) => wk.contributionDays.map((day) => ({ w, d: new Date(day.date + 'T00:00:00Z').getUTCDay(), c: day.contributionCount })));
   const columns = weeks.map(() => '');
   for (const { w, d, c } of order) {
@@ -489,7 +441,7 @@ const iso = (m) => {
     if (h) columns[w] += `<polygon points="${pts([up(D), up(E), E, D])}" fill="${shade(RAMP[l], 0.55)}"/><polygon points="${pts([up(B), up(E), E, B])}" fill="${shade(RAMP[l], 0.75)}"/>`;
     columns[w] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${RAMP[l]}"/>`;
   }
-  b += columns.map((cells, w) => `<g>${cells}<animateTransform attributeName="transform" type="translate" values="0 0;0 -${amp};0 0;0 ${amp / 2};0 0" keyTimes="0;0.25;0.5;0.75;1" calcMode="spline" keySplines="0.35 0 0.65 1;0.35 0 0.65 1;0.35 0 0.65 1;0.35 0 0.65 1" dur="${period}s" begin="-${(((weeks.length - w) / 26) * period).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+  b += columns.map((cells) => `<g>${cells}</g>`).join('');
   let last = '', lastW = -9;
   weeks.forEach((wk, w) => {
     const mo = mon(wk.contributionDays[0].date);
@@ -549,9 +501,10 @@ const grid = (m) => {
     else eaten += `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" rx="1.5" fill="${RAMP[0]}"/>`;
   }
   const path = route.map(([i, d], k) => { const [px, py] = at(i, d); return `${k ? 'L' : 'M'}${(px + half).toFixed(1)} ${(py + half).toFixed(1)}`; }).join('');
+  const SNAKE = ['#f5f2ff', '#d6cdff', '#b9acfc', '#9d8df9', '#8b7cf6', '#7a69ea'];
   const snake = Array.from({ length: 6 }, (_, k) => {
     const size = +(cell + 2.4 - k * 0.7).toFixed(1);
-    return `<rect x="-${size / 2}" y="-${size / 2}" width="${size}" height="${size}" rx="2.5" fill="${k ? '#3fd6b0' : '#d9fff4'}" opacity="0"><set attributeName="opacity" to="1" begin="${(k * step).toFixed(2)}s"/><animateMotion dur="${dur.toFixed(2)}s" begin="${(k * step).toFixed(2)}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;${((steps * step) / dur).toFixed(4)};1" path="${path}"/></rect>`;
+    return `<rect x="-${size / 2}" y="-${size / 2}" width="${size}" height="${size}" rx="2.5" fill="${SNAKE[k]}" opacity="0"><set attributeName="opacity" to="1" begin="${(k * step).toFixed(2)}s"/><animateMotion dur="${dur.toFixed(2)}s" begin="${(k * step).toFixed(2)}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;${((steps * step) / dur).toFixed(4)};1" path="${path}"/></rect>`;
   }).reverse().join('');
   b += `<g class="still">${plain}</g><g class="gif">${eaten}${snake}</g>`;
   const gridW = shown.length * pitch, gridB = top + 7 * pitch;
@@ -583,24 +536,6 @@ const footer = (m) => {
 };
 
 /* ---------------------------------------------------------------- content */
-const roles = {
-  lumifi: role({ when: 'Nov 2026 – now', org: 'Lumifi Solutions', title: 'Full-Stack Developer · remote · Sydney, New South Wales, Australia', link: 'lumifisolutions.com', items: [
-    ['Lumifi SMS', 'Multi-tenant student and learning platform for Australian training providers. I own Applications and Enrolments, from schema and migrations to server logic and UI.'],
-    ['World Bridge', 'Staffing site with separate Australian-employer and Bangladeshi-candidate experiences on one domain.'],
-  ] }),
-  remoteintegrity: role({ when: 'Oct 2026 – now', org: 'RemoteIntegrity', title: 'Full-Stack Developer · contract, remote · Clearwater, Florida, USA', link: 'remoteintegrity.com', items: [
-    ['Aria ERP', 'Building an external ERP for partner organisations, linking quotes to invoices and purchase orders to receipts.'],
-    ['Core ERP', 'Maintaining and extending the company’s existing ERP system.'],
-  ] }),
-  ledgercross: role({ when: 'May – Sep 2026', org: 'Ledgercross', title: 'Software Developer · Dhaka', link: 'ledgercross.com', items: [
-    ['InvoicePilot', 'Built the team’s FastAPI OCR, validation and fraud-detection service.'],
-    ['FUMAK', 'Sole developer of an Android and Next.js inventory and point-of-sale system.'],
-    ['NITOR', 'Built the frontend and contributed Convex backend logic for a trauma unit’s patient system.'],
-  ] }),
-  bss: role({ when: 'Feb – Apr 2026', org: 'Bangladesh Software Solution', title: 'Software Engineer Intern · Dhaka', link: 'bssoln.com', items: [
-    ['', 'Built responsive interfaces with HTML, CSS and JavaScript and wired them to REST APIs.'],
-  ] }),
-};
 const projects = {
   voicecon: project({ name: 'VoiceCon', glyph: 'wave', tag: 'voicecon.app', stack: 'Kotlin · Fastify · Twilio · PyTorch', text: 'Live AI voice conversion over normal phone calls: Android app, backend, media gateway and GPU worker.' }),
   'lumifi-sms': project({ name: 'Lumifi SMS', glyph: 'learners', tag: 'case study', stack: 'Next.js · TypeScript · PostgreSQL', text: 'Student and learning platform for Australian training providers, from application to certificate. In development.' }),
@@ -608,7 +543,7 @@ const projects = {
   'aria-erp': project({ name: 'Aria ERP', glyph: 'ledger', tag: 'case study', stack: 'Next.js · Prisma · PostgreSQL', text: 'Cloud ERP for service businesses: sales, purchasing, stock and finance in one place. In development.' }),
 };
 
-const wide = { header, available, stats, now, research, iso, grid, footer, ...Object.fromEntries(Object.entries(roles).map(([k, v]) => [`role-${k}`, v])) };
+const wide = { header, available, stats, now, iso, grid, footer };
 const cards = Object.fromEntries(Object.entries(projects).map(([k, v]) => [`project-${k}`, v]));
 
 mkdirSync(new URL('assets/', root), { recursive: true });
@@ -658,22 +593,12 @@ ${full('stats', S, statsAlt)}
 
 ${full('now', `https://github.com/${LOGIN}?tab=repositories&sort=pushed`, 'Recently pushed repositories')}
 
-${full('role-lumifi', LUMIFI, 'Full-Stack Developer at Lumifi Solutions')}
-
-${full('role-remoteintegrity', RI, 'Full-Stack Developer, contract, at RemoteIntegrity')}
-
-${full('role-ledgercross', 'https://www.ledgercross.com/', 'Software Developer at Ledgercross')}
-
-${full('role-bss', 'https://bssoln.com/', 'Software Engineer Intern at Bangladesh Software Solution')}
-
 <p align="center">
 ${half('project-voicecon', 'https://voicecon.app/', 'VoiceCon')}
 ${half('project-lumifi-sms', `${S}/projects/lumifi-sms`, 'Lumifi SMS')}
 ${half('project-invoicepilot', `${S}/projects/invoicepilot`, 'InvoicePilot')}
 ${half('project-aria-erp', `${S}/projects/aria-erp`, 'Aria ERP')}
 </p>
-
-${full('research', `${S}/research/neuronscreen`, 'Research and machine learning studies')}
 
 <p align="center">
 ${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, last 12 months')}
