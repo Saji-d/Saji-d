@@ -15,22 +15,12 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 
 <a href="https://github.com/Saji-d?tab=repositories&sort=pushed"><picture><source media="(max-width: 600px)" srcset="assets/now-m.svg"><img src="assets/now.svg" width="100%" alt="Recently pushed repositories"></picture></a>
 
-<a href="https://www.lumifisolutions.com/"><picture><source media="(max-width: 600px)" srcset="assets/role-lumifi-m.svg"><img src="assets/role-lumifi.svg" width="100%" alt="Full-Stack Developer at Lumifi Solutions"></picture></a>
-
-<a href="https://remoteintegrity.com/"><picture><source media="(max-width: 600px)" srcset="assets/role-remoteintegrity-m.svg"><img src="assets/role-remoteintegrity.svg" width="100%" alt="Full-Stack Developer, contract, at RemoteIntegrity"></picture></a>
-
-<a href="https://www.ledgercross.com/"><picture><source media="(max-width: 600px)" srcset="assets/role-ledgercross-m.svg"><img src="assets/role-ledgercross.svg" width="100%" alt="Software Developer at Ledgercross"></picture></a>
-
-<a href="https://bssoln.com/"><picture><source media="(max-width: 600px)" srcset="assets/role-bss-m.svg"><img src="assets/role-bss.svg" width="100%" alt="Software Engineer Intern at Bangladesh Software Solution"></picture></a>
-
 <p align="center">
 <a href="https://voicecon.app/"><img src="assets/project-voicecon.svg" width="412" alt="VoiceCon"></a>
 <a href="https://www.sajidur.me/projects/lumifi-sms"><img src="assets/project-lumifi-sms.svg" width="412" alt="Lumifi SMS"></a>
 <a href="https://www.sajidur.me/projects/invoicepilot"><img src="assets/project-invoicepilot.svg" width="412" alt="InvoicePilot"></a>
 <a href="https://www.sajidur.me/projects/aria-erp"><img src="assets/project-aria-erp.svg" width="412" alt="Aria ERP"></a>
 </p>
-
-<a href="https://www.sajidur.me/research/neuronscreen"><picture><source media="(max-width: 600px)" srcset="assets/research-m.svg"><img src="assets/research.svg" width="100%" alt="Research and machine learning studies"></picture></a>
 
 <p align="center">
 <a href="https://github.com/Saji-d"><img src="assets/overview.svg" width="412" alt="GitHub activity overview, last 12 months"></a>
