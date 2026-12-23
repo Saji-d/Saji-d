@@ -449,7 +449,7 @@ const iso = (m) => {
     if (w && mo !== last && w - lastW >= 3) { const [px, py] = P(w, 7.8); b += label(px - (m ? 8 : 14), py + (m ? 12 : 12), mo, { size: m ? 8 : 10, anchor: 'end' }); lastW = w; }
     last = mo;
   });
-  const top = [[num(total), 'Total', C.acc], [num(thisWeek), 'This week', C.ink], [num(best.contributionCount), `Best day · ${mon(best.date)} ${+best.date.slice(8)}`, C.ink]];
+  const top = [[num(total), 'Total', C.acc], [num(thisWeek), 'This week', C.ink], [num(best.contributionCount), 'Best day', C.ink]];
   top.forEach(([v, l, c], i) => {
     const tx = m ? 22 + [0, 110, 220][i] : 496 + [0, 100, 196][i], ty = m ? 90 : 68;
     b += t(tx, ty, v, { size: m ? 22 : 26, w: 700, fill: c }) + label(tx, ty + 20, l, { size: m ? 9 : 10 });
