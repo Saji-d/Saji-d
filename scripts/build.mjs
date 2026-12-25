@@ -318,8 +318,8 @@ const available = (m) => {
   const W = m ? 420 : 846, H = m ? 150 : 92, x = m ? 26 : 44;
   let b = `<circle class="pulse" cx="${x + 5}" cy="30" r="4" fill="${C.green}"/>` + '';
   b += m
-    ? t(x + 20, 35, 'Currently building:', { size: 15, w: 600 }) + t(x + 20, 55, 'Production-ready. Perfection remains in the backlog.', { size: 12.5, fill: C.mute })
-    : `<text x="${x + 20}" y="35" font-family="I,system-ui,sans-serif" font-size="15" font-weight="600" fill="${C.ink}">Currently building:<tspan dx="8" font-size="13.5" font-weight="400" fill="${C.mute}">Production-ready. Perfection remains in the backlog.</tspan></text>`;
+    ? t(x + 20, 35, 'Currently building.', { size: 15, w: 600 }) + t(x + 20, 55, 'Perfection remains in the backlog.', { size: 12.5, fill: C.mute })
+    : `<text x="${x + 20}" y="35" font-family="I,system-ui,sans-serif" font-size="15" font-weight="600" fill="${C.ink}">Currently building.<tspan dx="8" font-size="13.5" font-weight="400" fill="${C.mute}">Perfection remains in the backlog.</tspan></text>`;
   let px = x;
   for (const [s, w] of [['Enterprise Systems', 142], ['Applied AI', 92], ['Web & Mobile', 108]]) {
     b += `<rect x="${px}" y="${m ? 68 : 50}" width="${w}" height="26" rx="13" fill="none" stroke="#5a4fa8"/>` + t(px + w / 2, m ? 85.5 : 67.5, s, { size: 12, anchor: 'middle' });
@@ -327,7 +327,7 @@ const available = (m) => {
   }
   if (m) b += rule(x, W - 26, 112) + t(x, 134, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true });
   else b += t(W - 44, 35, 'sajid.stem@gmail.com', { size: 12.5, fill: C.acc, mono: true, anchor: 'end' }) + label(W - 44, 68, 'Email me', { anchor: 'end' });
-  return svg(W, H, 'Currently building: Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
+  return svg(W, H, 'Currently building. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
 };
 
 const stats = (m) => {
@@ -593,7 +593,7 @@ Currently building with teams at [Lumifi Solutions](${LUMIFI}) in Australia and 
 <a href="${MAIL}"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-${full('available', MAIL, 'Currently building: Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile')}
+${full('available', MAIL, 'Currently building. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile')}
 
 ${full('stats', S, statsAlt)}
 

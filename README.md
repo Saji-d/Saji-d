@@ -9,7 +9,7 @@ Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.
 <a href="mailto:sajid.stem@gmail.com"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Currently building: Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web &amp; Mobile"></picture></a>
+<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Currently building. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web &amp; Mobile"></picture></a>
 
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/stats-m.svg"><img src="assets/stats.svg" width="100%" alt="3.91 CGPA at AIUB, 5 Dean’s Awards, 30+ public repositories, 3+ years on GitHub"></picture></a>
 
