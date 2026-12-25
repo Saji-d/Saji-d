@@ -317,15 +317,15 @@ const badge = (text, color) => {
 const available = (m) => {
   const W = m ? 420 : 846, H = m ? 150 : 92, x = m ? 26 : 44;
   let b = `<circle class="pulse" cx="${x + 5}" cy="30" r="4" fill="${C.green}"/>` + t(x + 20, 35, 'Currently building.', { size: 15, w: 600 });
-  b += m ? t(x + 20, 55, 'Status: it works, don’t touch it.', { size: 12.5, fill: C.mute }) : t(x + 20 + 160, 35, 'Status: it works, don’t touch it.', { size: 13.5, fill: C.mute });
+  b += m ? t(x + 20, 55, 'Production-ready. Perfection remains in the backlog.', { size: 12.5, fill: C.mute }) : t(x + 20 + 160, 35, 'Production-ready. Perfection remains in the backlog.', { size: 13.5, fill: C.mute });
   let px = x;
-  for (const [s, w] of [['Full stack', 100], ['AI/ML engineering', 148], ['Freelance', 98]]) {
+  for (const [s, w] of [['Enterprise Systems', 142], ['Applied AI', 92], ['Web & Mobile', 108]]) {
     b += `<rect x="${px}" y="${m ? 68 : 50}" width="${w}" height="26" rx="13" fill="none" stroke="#5a4fa8"/>` + t(px + w / 2, m ? 85.5 : 67.5, s, { size: 12, anchor: 'middle' });
     px += w + (m ? 11 : 9);
   }
   if (m) b += rule(x, W - 26, 112) + t(x, 134, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true });
   else b += t(W - 44, 35, 'sajid.stem@gmail.com', { size: 12.5, fill: C.acc, mono: true, anchor: 'end' }) + label(W - 44, 68, 'Email me', { anchor: 'end' });
-  return svg(W, H, 'Currently building. Status: it works, don’t touch it. Full stack, AI/ML engineering, freelance.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
+  return svg(W, H, 'Currently building. Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
 };
 
 const stats = (m) => {
@@ -582,7 +582,9 @@ const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.sv
 
 const readme = `${full('header', S, 'Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka')}
 
-I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a Full-Stack Developer at [Lumifi Solutions](${LUMIFI}) and a contract Full-Stack Developer at [RemoteIntegrity](${RI}), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
+I build software from architecture to production, working across enterprise systems, interactive web experiences, mobile applications and applied AI.
+
+Currently building with teams at [Lumifi Solutions](${LUMIFI}) in Australia and [RemoteIntegrity](${RI}) in the United States. Interested in scalable systems, thoughtful interfaces and problems that refuse to stay simple.
 
 <p align="center">
 <a href="${S}"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
@@ -591,7 +593,7 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 <a href="${MAIL}"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-${full('available', MAIL, 'Currently building. Status: it works, don’t touch it. Full stack, AI/ML engineering, freelance')}
+${full('available', MAIL, 'Currently building. Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile')}
 
 ${full('stats', S, statsAlt)}
 
