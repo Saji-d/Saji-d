@@ -1,8 +1,6 @@
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/header-m.svg"><img src="assets/header.svg" width="100%" alt="Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka"></picture></a>
 
-I build software from architecture to production, working across enterprise systems, interactive web experiences, mobile applications and applied AI.
-
-Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.com/) in Australia and [RemoteIntegrity](https://remoteintegrity.com/) in the United States. Interested in scalable systems, thoughtful interfaces and problems that refuse to stay simple.
+Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.com/) in Australia and [RemoteIntegrity](https://remoteintegrity.com/) in the United States, across enterprise systems, interactive web experiences, mobile applications and applied AI. Interested in scalable systems, thoughtful interfaces and problems that refuse to stay simple.
 
 <p align="center">
 <a href="https://www.sajidur.me"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
@@ -11,7 +9,7 @@ Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.
 <a href="mailto:sajid.stem@gmail.com"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Currently building. Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web &amp; Mobile"></picture></a>
+<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Currently building: Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web &amp; Mobile"></picture></a>
 
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/stats-m.svg"><img src="assets/stats.svg" width="100%" alt="3.91 CGPA at AIUB, 5 Dean’s Awards, 30+ public repositories, 3+ years on GitHub"></picture></a>
 
@@ -35,4 +33,4 @@ Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.
 
 <picture><source media="(max-width: 600px)" srcset="assets/grid-m.svg"><img src="assets/grid.svg" width="100%" alt="Contribution grid and activity mix"></picture>
 
-<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="Works on my machine. The cat tested it on yours."></picture></a>
+<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="Reviewed by the cat. Merged without conflicts."></picture></a>
