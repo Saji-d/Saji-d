@@ -275,7 +275,7 @@ const header = (m) => {
   if (m) b += t(x, y, 'Sajid', { size: 38, w: 700, space: -1.2 });
   else b = label(x, 46, 'Dhaka, Bangladesh') + t(x, 96, 'Sajidur Rahman Sajid', { size: 40, w: 700, space: -1.2 });
   y += 30;
-  b += t(x, y, 'Full-stack software engineer · AI/ML.', { size: 17, fill: C.mute });
+  b += t(x, y, 'Full-Stack Software Engineer · Architecture to Production', { size: m ? 12.5 : 15.5, fill: C.mute });
   y += 24; b += rule(x, m ? W - 26 : 450, y);
   y += 28;
   const rows = [
@@ -301,7 +301,7 @@ const header = (m) => {
   b += `<ellipse class="shadow" cx="${cx}" cy="${cy + 42}" rx="30" ry="6" fill="#4b3f8f" opacity=".7"/>`;
   b += `<g class="float">${cat(cx - 52, cy - 58, 104)}</g>`;
   b += label(m ? W - 26 : W - 44, H - 20, 'sajidur.me', { anchor: 'end', extra: 'style="text-transform:none"' }).replace('SAJIDUR.ME', 'sajidur.me');
-  return svg(W, H, 'Sajidur Rahman Sajid, full-stack software engineer, AI/ML, Dhaka. Full-Stack Developer at Lumifi Solutions and RemoteIntegrity.', b, {
+  return svg(W, H, 'Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka. Full-Stack Developer at Lumifi Solutions and RemoteIntegrity.', b, {
     css: `.float{animation:fl 3.2s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}
 .shadow{transform-box:fill-box;transform-origin:center;animation:sh 3.2s ease-in-out infinite}@keyframes sh{50%{transform:scaleX(.78)}}
 .tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}`,
@@ -315,16 +315,17 @@ const badge = (text, color) => {
 };
 
 const available = (m) => {
-  const W = m ? 420 : 846, H = m ? 132 : 92, x = m ? 26 : 44;
-  let b = `<circle class="pulse" cx="${x + 5}" cy="30" r="4" fill="${C.green}"/>` + t(x + 20, 35, 'Open to better opportunities', { size: 15, w: 600 });
+  const W = m ? 420 : 846, H = m ? 150 : 92, x = m ? 26 : 44;
+  let b = `<circle class="pulse" cx="${x + 5}" cy="30" r="4" fill="${C.green}"/>` + t(x + 20, 35, 'Currently building.', { size: 15, w: 600 });
+  b += m ? t(x + 20, 55, 'Status: it works, don’t touch it.', { size: 12.5, fill: C.mute }) : t(x + 20 + 160, 35, 'Status: it works, don’t touch it.', { size: 13.5, fill: C.mute });
   let px = x;
   for (const [s, w] of [['Full stack', 100], ['AI/ML engineering', 148], ['Freelance', 98]]) {
-    b += `<rect x="${px}" y="50" width="${w}" height="26" rx="13" fill="none" stroke="#5a4fa8"/>` + t(px + w / 2, 67.5, s, { size: 12, anchor: 'middle' });
+    b += `<rect x="${px}" y="${m ? 68 : 50}" width="${w}" height="26" rx="13" fill="none" stroke="#5a4fa8"/>` + t(px + w / 2, m ? 85.5 : 67.5, s, { size: 12, anchor: 'middle' });
     px += w + (m ? 11 : 9);
   }
-  if (m) b += rule(x, W - 26, 94) + t(x, 116, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true });
+  if (m) b += rule(x, W - 26, 112) + t(x, 134, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true });
   else b += t(W - 44, 35, 'sajid.stem@gmail.com', { size: 12.5, fill: C.acc, mono: true, anchor: 'end' }) + label(W - 44, 68, 'Email me', { anchor: 'end' });
-  return svg(W, H, 'Open to better opportunities: full stack, AI/ML engineering, freelance.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
+  return svg(W, H, 'Currently building. Status: it works, don’t touch it. Full stack, AI/ML engineering, freelance.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
 };
 
 const stats = (m) => {
@@ -530,11 +531,11 @@ const grid = (m) => {
 
 const footer = (m) => {
   const W = m ? 420 : 846, H = m ? 150 : 124;
-  let b = cat(W / 2 - 30, 14, 60);
-  b += rule(m ? 22 : 44, W - (m ? 22 : 44), m ? 108 : 90);
-  if (m) b += label(W / 2, 94, 'You scrolled this far? Hire me already.', { anchor: 'middle' }) + t(W / 2, 132, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
-  else b += label(44, 76, 'You scrolled this far? Hire me already.') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
-  return svg(W, H, 'You scrolled this far? Hire me already. sajidur.me', b);
+  let b = m ? cat(W / 2 - 30, 14, 60) : cat(W / 2 - 24, 10, 48);
+  b += rule(m ? 22 : 44, W - (m ? 22 : 44), m ? 114 : 90);
+  if (m) b += label(W / 2, 90, 'Works on my machine.', { anchor: 'middle' }) + label(W / 2, 104, 'The cat tested it on yours.', { anchor: 'middle' }) + t(W / 2, 136, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
+  else b += label(44, 76, 'Works on my machine. The cat tested it on yours.') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
+  return svg(W, H, 'Works on my machine. The cat tested it on yours. sajidur.me', b);
 };
 
 /* ---------------------------------------------------------------- content */
@@ -579,7 +580,7 @@ const full = (name, href, alt) => {
 // fixed-width halves: side by side on desktop, stacked at full width on a phone
 const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.svg" width="412" alt="${esc(alt)}"></a>`;
 
-const readme = `${full('header', S, 'Sajidur Rahman Sajid, full-stack software engineer, AI/ML, Dhaka')}
+const readme = `${full('header', S, 'Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka')}
 
 I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a Full-Stack Developer at [Lumifi Solutions](${LUMIFI}) and a contract Full-Stack Developer at [RemoteIntegrity](${RI}), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
 
@@ -590,7 +591,7 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 <a href="${MAIL}"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-${full('available', MAIL, 'Open to better opportunities: full stack, AI/ML engineering, freelance')}
+${full('available', MAIL, 'Currently building. Status: it works, don’t touch it. Full stack, AI/ML engineering, freelance')}
 
 ${full('stats', S, statsAlt)}
 
@@ -614,7 +615,7 @@ ${full('iso', '', 'Isometric contribution chart, last 12 months')}
 
 ${full('grid', '', 'Contribution grid and activity mix')}
 
-${full('footer', S, 'You scrolled this far? Hire me already.')}
+${full('footer', S, 'Works on my machine. The cat tested it on yours.')}
 `;
 writeFileSync(new URL('README.md', root), readme);
 console.log(`built ${Object.keys(wide).length * 2 + Object.keys(cards).length + 6} cards: ${total} contributions`);

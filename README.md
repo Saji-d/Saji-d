@@ -1,4 +1,4 @@
-<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/header-m.svg"><img src="assets/header.svg" width="100%" alt="Sajidur Rahman Sajid, full-stack software engineer, AI/ML, Dhaka"></picture></a>
+<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/header-m.svg"><img src="assets/header.svg" width="100%" alt="Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka"></picture></a>
 
 I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Bangladesh. I'm a Full-Stack Developer at [Lumifi Solutions](https://www.lumifisolutions.com/) and a contract Full-Stack Developer at [RemoteIntegrity](https://remoteintegrity.com/), and I hold a B.Sc. in Computer Science and Engineering from AIUB. I build web and mobile systems, with AI/ML as a specialty: realtime voice conversion, document extraction and applied machine learning.
 
@@ -9,7 +9,7 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 <a href="mailto:sajid.stem@gmail.com"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Open to better opportunities: full stack, AI/ML engineering, freelance"></picture></a>
+<a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Currently building. Status: it works, don’t touch it. Full stack, AI/ML engineering, freelance"></picture></a>
 
 <a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/stats-m.svg"><img src="assets/stats.svg" width="100%" alt="3.91 CGPA at AIUB, 5 Dean’s Awards, 30+ public repositories, 3+ years on GitHub"></picture></a>
 
@@ -33,4 +33,4 @@ I'm **Sajidur Rahman Sajid**, a full-stack software engineer in Dhaka, Banglades
 
 <picture><source media="(max-width: 600px)" srcset="assets/grid-m.svg"><img src="assets/grid.svg" width="100%" alt="Contribution grid and activity mix"></picture>
 
-<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="You scrolled this far? Hire me already."></picture></a>
+<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/footer-m.svg"><img src="assets/footer.svg" width="100%" alt="Works on my machine. The cat tested it on yours."></picture></a>
