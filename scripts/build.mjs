@@ -316,8 +316,10 @@ const badge = (text, color) => {
 
 const available = (m) => {
   const W = m ? 420 : 846, H = m ? 150 : 92, x = m ? 26 : 44;
-  let b = `<circle class="pulse" cx="${x + 5}" cy="30" r="4" fill="${C.green}"/>` + t(x + 20, 35, 'Currently building.', { size: 15, w: 600 });
-  b += m ? t(x + 20, 55, 'Production-ready. Perfection remains in the backlog.', { size: 12.5, fill: C.mute }) : t(x + 20 + 160, 35, 'Production-ready. Perfection remains in the backlog.', { size: 13.5, fill: C.mute });
+  let b = `<circle class="pulse" cx="${x + 5}" cy="30" r="4" fill="${C.green}"/>` + '';
+  b += m
+    ? t(x + 20, 35, 'Currently building:', { size: 15, w: 600 }) + t(x + 20, 55, 'Production-ready. Perfection remains in the backlog.', { size: 12.5, fill: C.mute })
+    : `<text x="${x + 20}" y="35" font-family="I,system-ui,sans-serif" font-size="15" font-weight="600" fill="${C.ink}">Currently building:<tspan dx="8" font-size="13.5" font-weight="400" fill="${C.mute}">Production-ready. Perfection remains in the backlog.</tspan></text>`;
   let px = x;
   for (const [s, w] of [['Enterprise Systems', 142], ['Applied AI', 92], ['Web & Mobile', 108]]) {
     b += `<rect x="${px}" y="${m ? 68 : 50}" width="${w}" height="26" rx="13" fill="none" stroke="#5a4fa8"/>` + t(px + w / 2, m ? 85.5 : 67.5, s, { size: 12, anchor: 'middle' });
@@ -325,7 +327,7 @@ const available = (m) => {
   }
   if (m) b += rule(x, W - 26, 112) + t(x, 134, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true });
   else b += t(W - 44, 35, 'sajid.stem@gmail.com', { size: 12.5, fill: C.acc, mono: true, anchor: 'end' }) + label(W - 44, 68, 'Email me', { anchor: 'end' });
-  return svg(W, H, 'Currently building. Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
+  return svg(W, H, 'Currently building: Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile.', b, { css: `.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}` });
 };
 
 const stats = (m) => {
@@ -533,9 +535,9 @@ const footer = (m) => {
   const W = m ? 420 : 846, H = m ? 150 : 124;
   let b = m ? cat(W / 2 - 30, 14, 60) : cat(W / 2 - 24, 10, 48);
   b += rule(m ? 22 : 44, W - (m ? 22 : 44), m ? 114 : 90);
-  if (m) b += label(W / 2, 90, 'Works on my machine.', { anchor: 'middle' }) + label(W / 2, 104, 'The cat tested it on yours.', { anchor: 'middle' }) + t(W / 2, 136, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
-  else b += label(44, 76, 'Works on my machine. The cat tested it on yours.') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
-  return svg(W, H, 'Works on my machine. The cat tested it on yours. sajidur.me', b);
+  if (m) b += label(W / 2, 90, 'Reviewed by the cat.', { anchor: 'middle' }) + label(W / 2, 104, 'Merged without conflicts.', { anchor: 'middle' }) + t(W / 2, 136, 'sajidur.me', { size: 12, fill: C.acc, mono: true, anchor: 'middle' });
+  else b += label(44, 76, 'Reviewed by the cat. Merged without conflicts.') + t(W - 44, 76, 'sajid.stem@gmail.com', { size: 12, fill: C.acc, mono: true, anchor: 'end' }) + t(W / 2, 112, 'sajidur.me', { size: 11.5, fill: C.mute, mono: true, anchor: 'middle' });
+  return svg(W, H, 'Reviewed by the cat. Merged without conflicts. sajidur.me', b);
 };
 
 /* ---------------------------------------------------------------- content */
@@ -582,9 +584,7 @@ const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.sv
 
 const readme = `${full('header', S, 'Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka')}
 
-I build software from architecture to production, working across enterprise systems, interactive web experiences, mobile applications and applied AI.
-
-Currently building with teams at [Lumifi Solutions](${LUMIFI}) in Australia and [RemoteIntegrity](${RI}) in the United States. Interested in scalable systems, thoughtful interfaces and problems that refuse to stay simple.
+Currently building with teams at [Lumifi Solutions](${LUMIFI}) in Australia and [RemoteIntegrity](${RI}) in the United States, across enterprise systems, interactive web experiences, mobile applications and applied AI. Interested in scalable systems, thoughtful interfaces and problems that refuse to stay simple.
 
 <p align="center">
 <a href="${S}"><img src="assets/badge-site.svg" alt="sajidur.me"></a>
@@ -593,7 +593,7 @@ Currently building with teams at [Lumifi Solutions](${LUMIFI}) in Australia and 
 <a href="${MAIL}"><img src="assets/badge-email.svg" alt="Email"></a>
 </p>
 
-${full('available', MAIL, 'Currently building. Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile')}
+${full('available', MAIL, 'Currently building: Production-ready. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web & Mobile')}
 
 ${full('stats', S, statsAlt)}
 
@@ -617,7 +617,7 @@ ${full('iso', '', 'Isometric contribution chart, last 12 months')}
 
 ${full('grid', '', 'Contribution grid and activity mix')}
 
-${full('footer', S, 'Works on my machine. The cat tested it on yours.')}
+${full('footer', S, 'Reviewed by the cat. Merged without conflicts.')}
 `;
 writeFileSync(new URL('README.md', root), readme);
 console.log(`built ${Object.keys(wide).length * 2 + Object.keys(cards).length + 6} cards: ${total} contributions`);
