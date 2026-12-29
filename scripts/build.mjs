@@ -348,22 +348,29 @@ const level = (c) => {
 const shade = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
 const iso = (m) => {
-  const W = m ? 420 : 846, H = m ? 490 : 452, x = m ? 22 : 44;
-  // straight-on view: weeks run left to right, the seven weekdays step back with a slight lift
-  const ux = m ? 6.9 : 13, dx = m ? 1.1 : 2.1, dy = m ? 2.6 : 4.2;
-  const ox = (W - (weeks.length * ux + 7 * dx)) / 2, oy = m ? 382 : 326, tall = m ? 200 : 185;
+  const W = m ? 420 : 846, H = m ? 404 : 372, x = m ? 22 : 44;
+  // straight-on view: weeks run left to right, the seven weekdays step back with a shallow lift
+  const ux = m ? 6.9 : 13, dx = m ? 0.8 : 1.5, dy = m ? 1.9 : 3;
+  const ox = (W - (weeks.length * ux + 7 * dx)) / 2, floor = m ? 300 : 266, oy = floor - 7 * dy, tall = m ? 150 : 150;
   const P = (w, d) => [ox + w * ux + d * dx, oy + d * dy];
   const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
-  let b = t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
+  // square-root scale: height follows √count, so one very large day can't flatten the rest; real counts are unchanged
+  const scale = (c) => Math.sqrt(c / Math.max(1, best.contributionCount));
+  const mix = (p, q, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - k) + parseInt(q.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const top0 = oy - tall;
+  let b = `<defs><linearGradient id="isoF" gradientUnits="userSpaceOnUse" x1="0" y1="${floor}" x2="0" y2="${top0}"><stop offset="0" stop-color="${RAMP[2]}"/><stop offset=".45" stop-color="${RAMP[3]}"/><stop offset="1" stop-color="${RAMP[4]}"/></linearGradient>`
+    + `<linearGradient id="isoS" gradientUnits="userSpaceOnUse" x1="0" y1="${floor}" x2="0" y2="${top0}"><stop offset="0" stop-color="${shade(RAMP[2], 0.62)}"/><stop offset=".45" stop-color="${shade(RAMP[3], 0.62)}"/><stop offset="1" stop-color="${shade(RAMP[4], 0.62)}"/></linearGradient></defs>`;
+  b += t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
   // back row first, left to right inside a row, so nearer bars paint over farther ones
   const rows = Array.from({ length: 7 }, () => '');
   weeks.forEach((wk, w) => wk.contributionDays.forEach((day) => {
     const d = new Date(day.date + 'T00:00:00Z').getUTCDay(), c = day.contributionCount;
-    const l = level(c), h = c ? 3 + Math.sqrt(c / best.contributionCount) * tall : 0;
-    const A = P(w, d), B = P(w + 0.8, d), D = P(w, d + 0.8), E = P(w + 0.8, d + 0.8);
+    const k = c ? scale(c) : 0, h = c ? 6 + k * (tall - 6) : 0;
+    const A = P(w, d), B = P(w + 0.78, d), D = P(w, d + 0.78), E = P(w + 0.78, d + 0.78);
     const up = ([px, py]) => [px, py - h];
-    if (h) rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="${shade(RAMP[l], 0.6)}"/><polygon points="${pts([up(D), up(E), E, D])}" fill="${shade(RAMP[l], 0.8)}"/>`;
-    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${RAMP[l]}"/>`;
+    if (h) rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="url(#isoS)"/><polygon points="${pts([up(D), up(E), E, D])}" fill="url(#isoF)"/>`;
+    // lit top face: the colour at the bar's height, lifted a little toward lavender
+    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${h ? mix(mix(RAMP[2], RAMP[4], Math.min(1, k * 1.6)), '#d9d2ff', 0.2) : RAMP[0]}"/>`;
   }));
   b += rows.map((cells) => `<g>${cells}</g>`).join('');
   let last = '', lastW = -9;
@@ -378,13 +385,16 @@ const iso = (m) => {
     const tx = m ? 22 + [0, 110, 220][i] : xs[i], ty = m ? 90 : 68;
     b += t(tx, ty, v, { size: m ? 22 : 26, w: 700, fill: c }) + label(tx, ty + 20, l, { size: m ? 9 : 10 });
   });
+  // bottom row: the two streaks share the width with the legend in equal columns
+  const col = (W - 2 * x) / 3;
   [[longest, 'Longest streak'], [current, 'Current streak']].forEach(([v, l], i) => {
-    const tx = x + i * 124, ty = H - 52;
-    b += `<text x="${tx}" y="${ty}" font-family="I,system-ui,sans-serif" font-size="26" font-weight="700" fill="${C.ink}">${v}<tspan font-size="12" fill="${C.mute}"> days</tspan></text>` + label(tx, ty + 22, l, { size: 10 });
+    const tx = x + i * col, ty = H - 46;
+    b += `<text x="${tx}" y="${ty}" font-family="I,system-ui,sans-serif" font-size="${m ? 22 : 26}" font-weight="700" fill="${C.ink}">${v}<tspan font-size="12" fill="${C.mute}"> days</tspan></text>` + label(tx, ty + 20, l, { size: m ? 9 : 10 });
   });
-  const lx = W - (m ? 148 : 170);
-  b += label(lx, H - 22, 'Less', { size: 9 }) + RAMP.map((c, i) => sq(lx + 36 + i * 13, H - 30, c, 9)).join('') + label(lx + 106, H - 22, 'More', { size: 9 });
-  return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days.`, b);
+  const lx = W - x - 128;
+  b += label(W - x, H - 48, m ? 'Height: √ scale' : 'Height: square-root scale', { size: 9, anchor: 'end' });
+  b += label(lx, H - 26, 'Less', { size: 9 }) + RAMP.map((c, i) => sq(lx + 36 + i * 13, H - 34, c, 9)).join('') + label(lx + 106, H - 26, 'More', { size: 9 });
+  return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days. Bar height uses a square-root scale.`, b);
 };
 
 const grid = (m) => {
