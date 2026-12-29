@@ -29,7 +29,7 @@ Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.
 <a href="https://github.com/Saji-d?tab=repositories"><img src="assets/languages.svg" width="412" alt="Languages by code size, all repos"></a>
 </p>
 
-<picture><source media="(max-width: 600px)" srcset="assets/iso-m.svg"><img src="assets/iso.svg" width="100%" alt="Isometric contribution chart, last 12 months"></picture>
+<picture><source media="(max-width: 600px)" srcset="assets/iso-m.svg"><img src="assets/iso.svg" width="100%" alt="3D contribution chart, last 12 months"></picture>
 
 <picture><source media="(max-width: 600px)" srcset="assets/grid-m.svg"><img src="assets/grid.svg" width="100%" alt="Contribution grid and activity mix"></picture>
 
