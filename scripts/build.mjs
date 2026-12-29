@@ -349,25 +349,27 @@ const shade = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.sli
 
 const iso = (m) => {
   const W = m ? 420 : 846, H = m ? 490 : 452, x = m ? 22 : 44;
-  const ux = m ? 5.9 : 9.3, uy = ux * 0.53;
-  const ox = m ? 40 : 150, oy = m ? 188 : 120;
-  const P = (w, d) => [ox + (w - d) * ux + 6 * ux, oy + (w + d) * uy];
+  // straight-on view: weeks run left to right, the seven weekdays step back with a slight lift
+  const ux = m ? 6.9 : 13, dx = m ? 1.1 : 2.1, dy = m ? 2.6 : 4.2;
+  const ox = (W - (weeks.length * ux + 7 * dx)) / 2, oy = m ? 382 : 326, tall = m ? 200 : 185;
+  const P = (w, d) => [ox + w * ux + d * dx, oy + d * dy];
   const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
   let b = t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
-  const order = weeks.flatMap((wk, w) => wk.contributionDays.map((day) => ({ w, d: new Date(day.date + 'T00:00:00Z').getUTCDay(), c: day.contributionCount })));
-  const columns = weeks.map(() => '');
-  for (const { w, d, c } of order) {
-    const l = level(c), h = c ? 5 + Math.sqrt(c / best.contributionCount) * (m ? 34 : 60) : 0;
-    const A = P(w, d), B = P(w + 0.9, d), D = P(w, d + 0.9), E = P(w + 0.9, d + 0.9);
+  // back row first, left to right inside a row, so nearer bars paint over farther ones
+  const rows = Array.from({ length: 7 }, () => '');
+  weeks.forEach((wk, w) => wk.contributionDays.forEach((day) => {
+    const d = new Date(day.date + 'T00:00:00Z').getUTCDay(), c = day.contributionCount;
+    const l = level(c), h = c ? 3 + Math.sqrt(c / best.contributionCount) * tall : 0;
+    const A = P(w, d), B = P(w + 0.8, d), D = P(w, d + 0.8), E = P(w + 0.8, d + 0.8);
     const up = ([px, py]) => [px, py - h];
-    if (h) columns[w] += `<polygon points="${pts([up(D), up(E), E, D])}" fill="${shade(RAMP[l], 0.55)}"/><polygon points="${pts([up(B), up(E), E, B])}" fill="${shade(RAMP[l], 0.75)}"/>`;
-    columns[w] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${RAMP[l]}"/>`;
-  }
-  b += columns.map((cells) => `<g>${cells}</g>`).join('');
+    if (h) rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="${shade(RAMP[l], 0.6)}"/><polygon points="${pts([up(D), up(E), E, D])}" fill="${shade(RAMP[l], 0.8)}"/>`;
+    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${RAMP[l]}"/>`;
+  }));
+  b += rows.map((cells) => `<g>${cells}</g>`).join('');
   let last = '', lastW = -9;
   weeks.forEach((wk, w) => {
     const mo = mon(wk.contributionDays[0].date);
-    if (w && mo !== last && w - lastW >= 3) { const [px, py] = P(w, 7.8); b += label(px - (m ? 8 : 14), py + (m ? 12 : 12), mo, { size: m ? 8 : 10, anchor: 'end' }); lastW = w; }
+    if (w && mo !== last && w - lastW >= 3) { const [px, py] = P(w, 7.4); b += label(px, py + (m ? 8 : 10), mo, { size: m ? 8 : 10 }); lastW = w; }
     last = mo;
   });
   const top = [[num(total), 'Total', C.acc], [num(thisWeek), 'This week', C.ink], [num(best.contributionCount), 'Best day', C.ink]];
@@ -382,7 +384,7 @@ const iso = (m) => {
   });
   const lx = W - (m ? 148 : 170);
   b += label(lx, H - 22, 'Less', { size: 9 }) + RAMP.map((c, i) => sq(lx + 36 + i * 13, H - 30, c, 9)).join('') + label(lx + 106, H - 22, 'More', { size: 9 });
-  return svg(W, H, `Isometric contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days.`, b);
+  return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days.`, b);
 };
 
 const grid = (m) => {
@@ -531,7 +533,7 @@ ${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, las
 ${half('languages', `https://github.com/${LOGIN}?tab=repositories`, langTitle)}
 </p>
 
-${full('iso', '', 'Isometric contribution chart, last 12 months')}
+${full('iso', '', '3D contribution chart, last 12 months')}
 
 ${full('grid', '', 'Contribution grid and activity mix')}
 
