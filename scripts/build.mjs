@@ -348,6 +348,8 @@ const level = (c) => {
 const shade = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
 const iso = (m) => {
+  // wider steps than the shared ramp so quiet and busy days read apart at a glance (this chart only)
+  const BAR = [RAMP[0], '#2a2452', '#4b3fa3', '#7d6bf0', '#c3b8ff'];
   const W = m ? 420 : 846, H = m ? 404 : 372, x = m ? 22 : 44;
   // straight-on view: weeks run left to right, the seven weekdays step back with a shallow lift
   const ux = m ? 6.9 : 13, dx = m ? 0.8 : 1.5, dy = m ? 1.9 : 3;
@@ -357,20 +359,20 @@ const iso = (m) => {
   // square-root scale: height follows √count, so one very large day can't flatten the rest; real counts are unchanged
   const scale = (c) => Math.sqrt(c / Math.max(1, best.contributionCount));
   const mix = (p, q, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - k) + parseInt(q.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-  const top0 = oy - tall;
-  let b = `<defs><linearGradient id="isoF" gradientUnits="userSpaceOnUse" x1="0" y1="${floor}" x2="0" y2="${top0}"><stop offset="0" stop-color="${RAMP[2]}"/><stop offset=".45" stop-color="${RAMP[3]}"/><stop offset="1" stop-color="${RAMP[4]}"/></linearGradient>`
-    + `<linearGradient id="isoS" gradientUnits="userSpaceOnUse" x1="0" y1="${floor}" x2="0" y2="${top0}"><stop offset="0" stop-color="${shade(RAMP[2], 0.62)}"/><stop offset=".45" stop-color="${shade(RAMP[3], 0.62)}"/><stop offset="1" stop-color="${shade(RAMP[4], 0.62)}"/></linearGradient></defs>`;
+    // one gradient per activity level, matching the legend: quiet days stay deep indigo, busy days turn bright lavender
+  let b = '<defs>' + [1, 2, 3, 4].map((l) => `<linearGradient id="isoF${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(BAR[l], 0.6)}"/><stop offset="1" stop-color="${BAR[l]}"/></linearGradient>`
+    + `<linearGradient id="isoS${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(BAR[l], 0.4)}"/><stop offset="1" stop-color="${shade(BAR[l], 0.62)}"/></linearGradient>`).join('') + '</defs>';
   b += t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
   // back row first, left to right inside a row, so nearer bars paint over farther ones
   const rows = Array.from({ length: 7 }, () => '');
   weeks.forEach((wk, w) => wk.contributionDays.forEach((day) => {
     const d = new Date(day.date + 'T00:00:00Z').getUTCDay(), c = day.contributionCount;
-    const k = c ? scale(c) : 0, h = c ? 6 + k * (tall - 6) : 0;
+    const k = c ? scale(c) : 0, h = c ? 6 + k * (tall - 6) : 0, l = level(c);
     const A = P(w, d), B = P(w + 0.78, d), D = P(w, d + 0.78), E = P(w + 0.78, d + 0.78);
     const up = ([px, py]) => [px, py - h];
-    if (h) rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="url(#isoS)"/><polygon points="${pts([up(D), up(E), E, D])}" fill="url(#isoF)"/>`;
+    if (h) rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="url(#isoS${l})"/><polygon points="${pts([up(D), up(E), E, D])}" fill="url(#isoF${l})"/>`;
     // lit top face: the colour at the bar's height, lifted a little toward lavender
-    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${h ? mix(mix(RAMP[2], RAMP[4], Math.min(1, k * 1.6)), '#d9d2ff', 0.2) : RAMP[0]}"/>`;
+    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${h ? mix(BAR[l], '#e4defd', 0.22) : BAR[0]}"/>`;
   }));
   b += rows.map((cells) => `<g>${cells}</g>`).join('');
   let last = '', lastW = -9;
@@ -393,7 +395,7 @@ const iso = (m) => {
   });
   const lx = W - x - 128;
   b += label(W - x, H - 48, m ? 'Height: √ scale' : 'Height: square-root scale', { size: 9, anchor: 'end' });
-  b += label(lx, H - 26, 'Less', { size: 9 }) + RAMP.map((c, i) => sq(lx + 36 + i * 13, H - 34, c, 9)).join('') + label(lx + 106, H - 26, 'More', { size: 9 });
+  b += label(lx, H - 26, 'Less', { size: 9 }) + BAR.map((c, i) => sq(lx + 36 + i * 13, H - 34, c, 9)).join('') + label(lx + 106, H - 26, 'More', { size: 9 });
   return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days. Bar height uses a square-root scale.`, b);
 };
 
