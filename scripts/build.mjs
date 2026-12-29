@@ -348,37 +348,61 @@ const level = (c) => {
 const shade = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
 const iso = (m) => {
-  // wider steps than the shared ramp so quiet and busy days read apart at a glance (this chart only)
-  const BAR = [RAMP[0], '#2a2452', '#4b3fa3', '#7d6bf0', '#c3b8ff'];
-  const W = m ? 420 : 846, H = m ? 404 : 372, x = m ? 22 : 44;
+  // five contribution levels plus a separate zero tone; the legend draws exactly these six colours
+  const ZERO = '#15131b', BAR = ['#201637', '#382361', '#6140A5', '#8B65E5', '#C4ADFF'];
+  // colour uses log(1 + count) cut into five equal steps between the quietest and busiest active day,
+  // so one extreme peak can't push ordinary days into the same shade
+  const active = days.map((d) => d.contributionCount).filter(Boolean);
+  const lo = Math.log1p(Math.min(...active, 1)), hi = Math.log1p(Math.max(1, best.contributionCount));
+  const edges = [1, 2, 3, 4].map((i) => Math.round(Math.expm1(lo + ((hi - lo) * i) / 5)));
+  const bucket = (c) => (!c ? -1 : edges.findIndex((e) => c <= e) === -1 ? 4 : edges.findIndex((e) => c <= e));
+  const W = m ? 420 : 846, H = m ? 392 : 356, x = m ? 22 : 44;
   // straight-on view: weeks run left to right, the seven weekdays step back with a shallow lift
   const ux = m ? 6.9 : 13, dx = m ? 0.8 : 1.5, dy = m ? 1.9 : 3;
-  const ox = (W - (weeks.length * ux + 7 * dx)) / 2, floor = m ? 300 : 266, oy = floor - 7 * dy, tall = m ? 150 : 150;
+  const span = weeks.length * ux + 7 * dx, ox = (W - span) / 2;
+  const floor = m ? 292 : 262, oy = floor - 7 * dy, tall = m ? 145 : 133; // tallest bar stays clear of the stats
   const P = (w, d) => [ox + w * ux + d * dx, oy + d * dy];
   const pts = (a) => a.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
   // square-root scale: height follows √count, so one very large day can't flatten the rest; real counts are unchanged
-  const scale = (c) => Math.sqrt(c / Math.max(1, best.contributionCount));
-  const mix = (p, q, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - k) + parseInt(q.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-    // one gradient per activity level, matching the legend: quiet days stay deep indigo, busy days turn bright lavender
-  let b = '<defs>' + [1, 2, 3, 4].map((l) => `<linearGradient id="isoF${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(BAR[l], 0.6)}"/><stop offset="1" stop-color="${BAR[l]}"/></linearGradient>`
-    + `<linearGradient id="isoS${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(BAR[l], 0.4)}"/><stop offset="1" stop-color="${shade(BAR[l], 0.62)}"/></linearGradient>`).join('') + '</defs>';
+  const height = (c) => (c ? 6 + Math.sqrt(c / Math.max(1, best.contributionCount)) * (tall - 6) : 0);
+  const mix = (p, r, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(p.slice(i, i + 2), 16) * (1 - k) + parseInt(r.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  // shared definitions: one front and one side gradient per level, darker at the base; light comes from the upper left
+  let b = '<defs>' + BAR.map((c, l) => `<linearGradient id="iF${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(c, 0.62)}"/><stop offset="1" stop-color="${l === 4 ? mix(c, '#ffffff', 0.08) : c}"/></linearGradient>`
+    + `<linearGradient id="iS${l}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(c, 0.45)}"/><stop offset="1" stop-color="${shade(c, 0.75)}"/></linearGradient>`).join('')
+    + `<radialGradient id="iGlow"><stop offset="0" stop-color="${BAR[3]}" stop-opacity=".16"/><stop offset="1" stop-color="${BAR[3]}" stop-opacity="0"/></radialGradient></defs>`;
   b += t(x, 42, 'Contributions, last 12 months', { size: 15, w: 700 });
+  // faint glow pooled under where the activity is, centred on the busiest stretch of weeks
+  const wsum = weeks.map((wk) => wk.contributionDays.reduce((n, d) => n + Math.sqrt(d.contributionCount), 0));
+  const tot = wsum.reduce((n, v) => n + v, 0) || 1, cw = wsum.reduce((n, v, i) => n + v * i, 0) / tot;
+  const sd = Math.sqrt(wsum.reduce((n, v, i) => n + v * (i - cw) ** 2, 0) / tot) || weeks.length / 4;
+  b += `<ellipse cx="${(ox + cw * ux).toFixed(1)}" cy="${(floor - 4).toFixed(1)}" rx="${Math.min(span / 2, sd * ux * 1.8).toFixed(1)}" ry="${m ? 22 : 28}" fill="url(#iGlow)"/>`;
+  // faint reference lines on the back wall at round counts, labelled just above their left end
+  const refs = [10, 100, 1000, 10000].filter((v) => v < best.contributionCount * 0.9 && height(v) > 14);
+  for (const v of refs) {
+    const y = (oy - height(v)).toFixed(1), [x0] = P(0, 0), [x1] = P(weeks.length, 0);
+    b += `<line x1="${x0.toFixed(1)}" y1="${y}" x2="${x1.toFixed(1)}" y2="${y}" stroke="#ffffff" stroke-opacity=".05" stroke-dasharray="2 4"/>` + label(x0, +y - 3, num(v), { size: m ? 7 : 8, fill: '#6f6a78' });
+  }
   // back row first, left to right inside a row, so nearer bars paint over farther ones
   const rows = Array.from({ length: 7 }, () => '');
   weeks.forEach((wk, w) => wk.contributionDays.forEach((day) => {
     const d = new Date(day.date + 'T00:00:00Z').getUTCDay(), c = day.contributionCount;
-    const k = c ? scale(c) : 0, h = c ? 6 + k * (tall - 6) : 0, l = level(c);
+    const l = bucket(c), h = height(c);
     const A = P(w, d), B = P(w + 0.78, d), D = P(w, d + 0.78), E = P(w + 0.78, d + 0.78);
     const up = ([px, py]) => [px, py - h];
-    if (h) rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="url(#isoS${l})"/><polygon points="${pts([up(D), up(E), E, D])}" fill="url(#isoF${l})"/>`;
-    // lit top face: the colour at the bar's height, lifted a little toward lavender
-    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${h ? mix(BAR[l], '#e4defd', 0.22) : BAR[0]}"/>`;
+    if (!h) { rows[d] += `<polygon points="${pts([A, B, E, D])}" fill="${ZERO}"/>`; return; }
+    // soft contact shadow on the floor, a little wider than the footprint, toward the light's far side
+    const S = (p, ex, ey) => [p[0] + ex, p[1] + ey];
+    rows[d] += `<polygon points="${pts([S(A, 0.4, 0), S(B, 2.2, 0), S(E, 2.2, 1.6), S(D, 0.4, 1.6)])}" fill="#000" fill-opacity=".38"/>`;
+    rows[d] += `<polygon points="${pts([up(B), up(E), E, B])}" fill="url(#iS${l})"/><polygon points="${pts([up(D), up(E), E, D])}" fill="url(#iF${l})"/>`;
+    // lit top face, a touch brighter on peak days, and a hairline highlight on the upper front edge
+    rows[d] += `<polygon points="${pts([up(A), up(B), up(E), up(D)])}" fill="${mix(BAR[l], '#ffffff', l === 4 ? 0.32 : 0.2)}"/>`;
+    if (h > 10) rows[d] += `<line x1="${up(D)[0].toFixed(1)}" y1="${up(D)[1].toFixed(1)}" x2="${up(E)[0].toFixed(1)}" y2="${up(E)[1].toFixed(1)}" stroke="#fff" stroke-opacity="${l >= 3 ? 0.35 : 0.18}" stroke-width=".6"/>`;
   }));
   b += rows.map((cells) => `<g>${cells}</g>`).join('');
   let last = '', lastW = -9;
   weeks.forEach((wk, w) => {
     const mo = mon(wk.contributionDays[0].date);
-    if (w && mo !== last && w - lastW >= 3) { const [px, py] = P(w, 7.4); b += label(px, py + (m ? 8 : 10), mo, { size: m ? 8 : 10 }); lastW = w; }
+    if (w && mo !== last && w - lastW >= 3) { const [px, py] = P(w, 7.4); b += label(px, py + (m ? 8 : 10), mo, { size: m ? 8 : 10, fill: '#cdc8c0' }); lastW = w; }
     last = mo;
   });
   const top = [[num(total), 'Total', C.acc], [num(thisWeek), 'This week', C.ink], [num(best.contributionCount), 'Best day', C.ink]];
@@ -388,15 +412,15 @@ const iso = (m) => {
     b += t(tx, ty, v, { size: m ? 22 : 26, w: 700, fill: c }) + label(tx, ty + 20, l, { size: m ? 9 : 10 });
   });
   // bottom row: the two streaks share the width with the legend in equal columns
-  const col = (W - 2 * x) / 3;
+  const col3 = (W - 2 * x) / 3;
   [[longest, 'Longest streak'], [current, 'Current streak']].forEach(([v, l], i) => {
-    const tx = x + i * col, ty = H - 46;
+    const tx = x + i * col3, ty = H - 46;
     b += `<text x="${tx}" y="${ty}" font-family="I,system-ui,sans-serif" font-size="${m ? 22 : 26}" font-weight="700" fill="${C.ink}">${v}<tspan font-size="12" fill="${C.mute}"> days</tspan></text>` + label(tx, ty + 20, l, { size: m ? 9 : 10 });
   });
-  const lx = W - x - 128;
-  b += label(W - x, H - 48, m ? 'Height: √ scale' : 'Height: square-root scale', { size: 9, anchor: 'end' });
-  b += label(lx, H - 26, 'Less', { size: 9 }) + BAR.map((c, i) => sq(lx + 36 + i * 13, H - 34, c, 9)).join('') + label(lx + 106, H - 26, 'More', { size: 9 });
-  return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days. Bar height uses a square-root scale.`, b);
+  const lx = W - x - 141;
+  b += label(W - x, H - 48, m ? '√ height · log colour' : 'Height: square root · Colour: log scale', { size: 9, anchor: 'end' });
+  b += label(lx, H - 26, 'Less', { size: 9 }) + [ZERO, ...BAR].map((c, i) => sq(lx + 36 + i * 13, H - 34, c, 9)).join('') + label(lx + 119, H - 26, 'More', { size: 9 });
+  return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days. Bar height uses a square-root scale; colour uses five log-scale levels (up to ${edges.join(', ')}, and above).`, b);
 };
 
 const grid = (m) => {
