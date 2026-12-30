@@ -11,22 +11,19 @@ Currently building with teams at [Lumifi Solutions](https://www.lumifisolutions.
 
 <a href="mailto:sajid.stem@gmail.com"><picture><source media="(max-width: 600px)" srcset="assets/available-m.svg"><img src="assets/available.svg" width="100%" alt="Currently building. Perfection remains in the backlog. Enterprise Systems, Applied AI, Web &amp; Mobile"></picture></a>
 
-<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/stats-m.svg"><img src="assets/stats.svg" width="100%" alt="3.91 CGPA at AIUB, 5 Dean’s Awards, 30+ public repositories, 3+ years on GitHub"></picture></a>
+<a href="https://www.sajidur.me"><picture><source media="(max-width: 600px)" srcset="assets/stats-m.svg"><img src="assets/stats.svg" width="100%" alt="3.91 CGPA at AIUB, 5 Dean’s Awards, 30+ public repositories, 7+ projects delivered"></picture></a>
 
 <a href="https://github.com/Saji-d?tab=repositories&sort=pushed"><picture><source media="(max-width: 600px)" srcset="assets/now-m.svg"><img src="assets/now.svg" width="100%" alt="Recently pushed repositories"></picture></a>
 
 <p align="center">
-<a href="https://www.sajidur.me/projects/aria-erp"><img src="assets/project-aria-erp.svg" width="412" alt="Aria ERP"></a>
-<a href="https://www.sajidur.me/projects/lumifi-sms"><img src="assets/project-lumifi-sms.svg" width="412" alt="Lumifi SMS"></a>
-<a href="https://qualifyfirst.com.au/"><img src="assets/project-qualify-first.svg" width="412" alt="Qualify First"></a>
-<a href="https://voicecon.app/"><img src="assets/project-voicecon.svg" width="412" alt="VoiceCon"></a>
+<a href="https://www.sajidur.me/projects/aria-erp"><img src="assets/project-aria-erp.svg" width="423" alt="Aria ERP"></a><a href="https://www.sajidur.me/projects/lumifi-sms"><img src="assets/project-lumifi-sms.svg" width="423" alt="Lumifi SMS"></a>
+<a href="https://qualifyfirst.com.au/"><img src="assets/project-qualify-first.svg" width="423" alt="Qualify First"></a><a href="https://voicecon.app/"><img src="assets/project-voicecon.svg" width="423" alt="VoiceCon"></a>
 </p>
 
 <p align="center"><sub>More projects, case studies and write-ups at <a href="https://www.sajidur.me/projects">sajidur.me/projects</a></sub></p>
 
 <p align="center">
-<a href="https://github.com/Saji-d"><img src="assets/overview.svg" width="412" alt="GitHub activity overview, last 12 months"></a>
-<a href="https://github.com/Saji-d?tab=repositories"><img src="assets/languages.svg" width="412" alt="Languages by code size, all repos"></a>
+<a href="https://github.com/Saji-d"><img src="assets/overview.svg" width="423" alt="GitHub activity overview, last 12 months"></a><a href="https://github.com/Saji-d?tab=repositories"><img src="assets/languages.svg" width="423" alt="Languages by code size, all repos"></a>
 </p>
 
 <picture><source media="(max-width: 600px)" srcset="assets/iso-m.svg"><img src="assets/iso.svg" width="100%" alt="3D contribution chart, last 12 months"></picture>
