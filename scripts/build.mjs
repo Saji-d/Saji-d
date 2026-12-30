@@ -116,6 +116,11 @@ async function sharedLanguages() {
 
 async function load() {
   if (process.argv[2]) return JSON.parse(readFileSync(process.argv[2], 'utf8')).data.user;
+  // The owner's own token sees the up-to-date contribution count; the workflow token gets GitHub's cached public
+  // count, which can lag by hours. Repositories are still filtered to public ones in the query.
+  if (process.env.ACTIVITY_TOKEN) {
+    try { return await graphql(process.env.ACTIVITY_TOKEN, query); } catch { console.log('::warning::ACTIVITY_TOKEN could not read the profile; using the cached public count'); }
+  }
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is required');
   return graphql(process.env.GITHUB_TOKEN, query);
 }
