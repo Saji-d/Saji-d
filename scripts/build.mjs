@@ -1,5 +1,6 @@
 // Renders every card in assets/ and README.md. No dependencies.
-// node scripts/build.mjs            (needs GITHUB_TOKEN)
+// node scripts/build.mjs            (needs GITHUB_TOKEN; optional LANGUAGES_TOKEN and ACTIVITY_TOKEN add private
+//                                   languages, recent private work and the up-to-date contribution count)
 // node scripts/build.mjs data.json  (use a saved GraphQL response)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
