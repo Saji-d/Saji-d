@@ -13,7 +13,6 @@ const MIRRORS = new Set(['qualify-first', 'world-bridge', 'lumifi-website', 'lum
 /* ---------------------------------------------------------------- data */
 const LANGS = 'languages(first:30){edges{size node{name color}}}';
 const query = `query($login:String!){user(login:$login){
-  createdAt
   contributionsCollection{totalCommitContributions totalPullRequestContributions totalIssueContributions restrictedContributionsCount
     contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
   repositories(first:100,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount
