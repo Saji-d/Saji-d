@@ -254,7 +254,7 @@ const available = (m) => {
 
 const stats = (m) => {
   const W = m ? 420 : 846, H = m ? 208 : 122;
-  const items = [['3.91', 'CGPA at AIUB'], ['5×', 'Dean’s Awards'], [projectCount, 'Public repositories'], ['7+', 'Projects delivered']];
+  const items = [['3.91', 'CGPA at AIUB'], ['5×', 'Dean’s Awards'], [projectCount, 'Public Repositories'], ['7+', 'Projects Delivered']];
   let b = '';
   items.forEach(([v, l], i) => {
     const x = m ? 26 + (i % 2) * 200 : 44 + i * 196, y = m ? 54 + Math.floor(i / 2) * 94 : 56;
