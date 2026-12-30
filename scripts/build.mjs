@@ -141,8 +141,7 @@ const repos = user.repositories.nodes.filter((r) => !r.isPrivate);
 const langTitle = withPrivate ? 'Languages by code size, all repos' : 'Languages by code size, public repos';
 // the profile repo itself is not a project; round down to a multiple of five so "+" stays true
 const projectCount = `${Math.floor((user.repositories.totalCount - 1) / 5) * 5}+`;
-const yearsOnGitHub = `${Math.floor((Date.now() - new Date(user.createdAt)) / (365.25 * 864e5))}+`;
-const statsAlt = `3.91 CGPA at AIUB, 5 Dean’s Awards, ${projectCount} public repositories, ${yearsOnGitHub} years on GitHub`;
+const statsAlt = `3.91 CGPA at AIUB, 5 Dean’s Awards, ${projectCount} public repositories, 7+ projects delivered`;
 
 /* ---------------------------------------------------------------- drawing */
 const C = { bg: '#0a0a0b', line: '#26262a', soft: '#1a1a1e', ink: '#ffffff', mute: '#a8a49c', acc: '#8b7cf6', green: '#3fb950' };
@@ -177,6 +176,11 @@ const para = (x, y, s, width, o = {}, lh = 20) => {
   const lines = wrap(s, width, o.size ?? 14, o.mono);
   return { svg: lines.map((l, i) => t(x, y + i * lh, l, o)).join(''), h: lines.length * lh };
 };
+
+// Half cards sit two to a row under the 846px wide cards. Each image is 423px (half of 846) with the 412px card on
+// its inner side, so a pair lines up with the wide cards and leaves a 22px gap in the middle.
+const SIDE = { 'project-aria-erp': 'l', 'project-lumifi-sms': 'r', 'project-qualify-first': 'l', 'project-voicecon': 'r', overview: 'l', languages: 'r' };
+const gutter = (data, side) => data.replace(/width="412" height="(\d+)" viewBox="0 0 412 \1"/, (_, h) => `width="423" height="${h}" viewBox="${side === 'r' ? -11 : 0} 0 423 ${h}"`);
 
 function svg(w, h, title, body, { card = true, css = '' } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>
@@ -250,7 +254,7 @@ const available = (m) => {
 
 const stats = (m) => {
   const W = m ? 420 : 846, H = m ? 208 : 122;
-  const items = [['3.91', 'CGPA at AIUB'], ['5×', 'Dean’s Awards'], [projectCount, 'Public repositories'], [yearsOnGitHub, 'Years on GitHub']];
+  const items = [['3.91', 'CGPA at AIUB'], ['5×', 'Dean’s Awards'], [projectCount, 'Public repositories'], ['7+', 'Projects delivered']];
   let b = '';
   items.forEach(([v, l], i) => {
     const x = m ? 26 + (i % 2) * 200 : 44 + i * 196, y = m ? 54 + Math.floor(i / 2) * 94 : 56;
@@ -418,7 +422,6 @@ const iso = (m) => {
     b += `<text x="${tx}" y="${ty}" font-family="I,system-ui,sans-serif" font-size="${m ? 22 : 26}" font-weight="700" fill="${C.ink}">${v}<tspan font-size="12" fill="${C.mute}"> days</tspan></text>` + label(tx, ty + 20, l, { size: m ? 9 : 10 });
   });
   const lx = W - x - 141;
-  b += label(W - x, H - 48, m ? '√ height · log colour' : 'Height: square root · Colour: log scale', { size: 9, anchor: 'end' });
   b += label(lx, H - 26, 'Less', { size: 9 }) + [ZERO, ...BAR].map((c, i) => sq(lx + 36 + i * 13, H - 34, c, 9)).join('') + label(lx + 119, H - 26, 'More', { size: 9 });
   return svg(W, H, `3D contribution chart: ${total} contributions, best day ${best.contributionCount}, longest streak ${longest} days. Bar height uses a square-root scale; colour uses five log-scale levels (up to ${edges.join(', ')}, and above).`, b);
 };
@@ -512,7 +515,7 @@ mkdirSync(new URL('assets/', root), { recursive: true });
 const write = (name, data) => {
   if (data.length > 400_000) throw new Error(`${name} is too large (${data.length} bytes)`);
   if (!name.startsWith('now') && /NaN|undefined/.test(data.replace(/data:[^")]+/g, ''))) throw new Error(`${name} has a bad value`);
-  writeFileSync(new URL(`assets/${name}.svg`, root), data + '\n');
+  writeFileSync(new URL(`assets/${name}.svg`, root), (name in SIDE ? gutter(data, SIDE[name]) : data) + '\n');
 };
 for (const [k, f] of Object.entries(wide)) { write(k, f(false)); write(`${k}-m`, f(true)); }
 for (const [k, f] of Object.entries(cards)) write(k, f(false));
@@ -535,8 +538,9 @@ const full = (name, href, alt) => {
   const img = `<picture><source media="(max-width: 600px)" srcset="assets/${name}-m.svg"><img src="assets/${name}.svg" width="100%" alt="${esc(alt)}"></picture>`;
   return href ? `<a href="${href}">${img}</a>` : img;
 };
-// fixed-width halves: side by side on desktop, stacked at full width on a phone
-const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.svg" width="412" alt="${esc(alt)}"></a>`;
+// fixed-width halves: side by side on desktop, stacked on a phone
+// a pair goes on one line with no space between the links, so the two 423px images fill the 846px column exactly
+const half = (name, href, alt) => `<a href="${href}"><img src="assets/${name}.svg" width="423" alt="${esc(alt)}"></a>`;
 
 const readme = `${full('header', S, 'Sajidur Rahman Sajid, Full-Stack Software Engineer, Architecture to Production, Dhaka')}
 
@@ -556,17 +560,14 @@ ${full('stats', S, statsAlt)}
 ${full('now', `https://github.com/${LOGIN}?tab=repositories&sort=pushed`, 'Recently pushed repositories')}
 
 <p align="center">
-${half('project-aria-erp', `${S}/projects/aria-erp`, 'Aria ERP')}
-${half('project-lumifi-sms', `${S}/projects/lumifi-sms`, 'Lumifi SMS')}
-${half('project-qualify-first', 'https://qualifyfirst.com.au/', 'Qualify First')}
-${half('project-voicecon', 'https://voicecon.app/', 'VoiceCon')}
+${half('project-aria-erp', `${S}/projects/aria-erp`, 'Aria ERP')}${half('project-lumifi-sms', `${S}/projects/lumifi-sms`, 'Lumifi SMS')}
+${half('project-qualify-first', 'https://qualifyfirst.com.au/', 'Qualify First')}${half('project-voicecon', 'https://voicecon.app/', 'VoiceCon')}
 </p>
 
 <p align="center"><sub>More projects, case studies and write-ups at <a href="${S}/projects">sajidur.me/projects</a></sub></p>
 
 <p align="center">
-${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, last 12 months')}
-${half('languages', `https://github.com/${LOGIN}?tab=repositories`, langTitle)}
+${half('overview', `https://github.com/${LOGIN}`, 'GitHub activity overview, last 12 months')}${half('languages', `https://github.com/${LOGIN}?tab=repositories`, langTitle)}
 </p>
 
 ${full('iso', '', '3D contribution chart, last 12 months')}
